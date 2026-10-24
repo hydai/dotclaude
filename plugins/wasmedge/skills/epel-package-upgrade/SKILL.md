@@ -82,8 +82,8 @@ package), so copy the metadata instead of re-uploading:
 
 ```
 sed -i 's/^%global version <old>$/%global version <x.y.z>/' wasmedge.spec
-# manual-changelog branches only (weekday must match the date):
-sed -i "/^%changelog$/a * $(date +'%a %b %d %Y') <MAINTAINER_NAME> <<MAINTAINER_EMAIL>> - <x.y.z>-1\n- Update to <x.y.z>\n" wasmedge.spec
+# manual-changelog branches only; LC_ALL=C keeps weekday and month in English, which rpm requires:
+sed -i "/^%changelog$/a * $(LC_ALL=C date +'%a %b %d %Y') <MAINTAINER_NAME> <<MAINTAINER_EMAIL>> - <x.y.z>-1\n- Update to <x.y.z>\n" wasmedge.spec
 git checkout rawhide -- sources .gitignore
 diff <(git show rawhide:wasmedge.spec) wasmedge.spec     # reconcile; see gotchas
 ```

@@ -31,11 +31,13 @@ grep -nE 'autorelease|autochangelog|^Release:' wasmedge.spec
   commits before it, so the NVR stays `-1`.
 - Literal `Release:` + hand-maintained `%changelog`: insert the entry at the top of
   `%changelog`; `Release:` stays `1%{?dist}` for a new version. The weekday must
-  match the date or rpmbuild warns `bogus date in %changelog`, so let `date` write it:
+  match the date or rpmbuild warns `bogus date in %changelog`, so let `date` write
+  it, under `LC_ALL=C`: a non-English shell locale prints a localized weekday and
+  month (`zh_TW.UTF-8` gives `六 10月 24 2026`) that rpm cannot parse.
 
 ```
-sed -i "/^%changelog$/a * $(date +'%a %b %d %Y') <MAINTAINER_NAME> <<MAINTAINER_EMAIL>> - <x.y.z>-1\n- Update to <x.y.z>\n" wasmedge.spec
-sed -n '/^%changelog/,+4p' wasmedge.spec
+sed -i "/^%changelog$/a * $(LC_ALL=C date +'%a %b %d %Y') <MAINTAINER_NAME> <<MAINTAINER_EMAIL>> - <x.y.z>-1\n- Update to <x.y.z>\n" wasmedge.spec
+sed -n '/^%changelog/,+6p' wasmedge.spec
 git commit -s -m 'Update to <x.y.z>'
 ```
 
@@ -45,6 +47,12 @@ become extra `- ` bullets of the same dated entry, and the branch gets one
 `- Use WASMEDGE_USE_LLVM for the rt build`). On `epel10` (`%autorelease`) replay
 them as separate commits before the `Release <x.y.z>` commit instead, exactly as
 on rawhide, so the NVR stays `-1`.
+
+The 0.18.1 epel9/epel8 entry, as one command:
+
+```
+sed -i "/^%changelog$/a * $(LC_ALL=C date +'%a %b %d %Y') <MAINTAINER_NAME> <<MAINTAINER_EMAIL>> - 0.18.1-1\n- Update to 0.18.1\n- Fix bundled(blake3) version\n- Use WASMEDGE_USE_LLVM for the rt build\n" wasmedge.spec
+```
 
 ## Diverging branches: never `git merge rawhide`
 
