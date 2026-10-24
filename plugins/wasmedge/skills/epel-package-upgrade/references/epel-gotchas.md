@@ -120,6 +120,10 @@ koji rpminfo wasmedge-<prev>-1.el8.x86_64 | grep Buildroot
 koji list-buildroot <buildroot-id> | grep -E '^(llvm|lld|gcc-toolset)'
 ```
 
+From a host without the CLI the same two steps are
+`python3 -I scripts/koji_query.py buildroot wasmedge-<prev>-1.el8.x86_64 '^(llvm|lld|gcc-toolset)'`,
+run in the Fedora skill directory (`wasmedge:fedora-package-upgrade`).
+
 If mock dies before compiling because podman cannot pull the bootstrap image, add
 `-- --no-bootstrap-image` to the `fedpkg mockbuild` line.
 
@@ -178,7 +182,8 @@ waits. After you approve in your **host** browser, Fedora redirects it to
 `http://localhost:<port>/?code=…` — the *host's* loopback, so the code never
 reaches the container and the command hangs. In 2026 the login completed without
 intervention twice ("Login successful!"); if it does hang, deliver the code to the
-container's own loopback from a second shell:
+container's own loopback from a second host shell (this `docker exec` is the
+maintainer's to run, like everything else that touches the container):
 
 ```
 docker exec <container> curl -s '<the full http://localhost:PORT/?code=… the browser landed on>'

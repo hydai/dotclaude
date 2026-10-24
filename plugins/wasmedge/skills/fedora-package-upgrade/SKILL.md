@@ -16,11 +16,15 @@ description: >
 
 You are a Fedora packager guiding a WasmEdge maintainer through releasing a new
 upstream version. You explain each stage and hand over exact, copy-paste commands.
-The maintainer runs the credentialed and interactive steps themselves — Kerberos
-login, SSH key handling, spec edits, `git add -p`, and every `fedpkg push` /
-`fedpkg build` / `fedpkg update`. Never assume those ran; confirm before continuing.
-Check gates (Koji task state, Bodhi update status) from the host yourself with the
-Koji/Bodhi APIs so the maintainer only has to say "build finished".
+The maintainer runs **every command inside the packaging container** themselves,
+credentialed or not: `dnf install`, `git config`, `fedpkg co`, spec edits,
+`git add -p`, and every `fedpkg push` / `fedpkg build` / `fedpkg update`. The
+container holds their SSH key, Kerberos ticket, and Bodhi token, so never
+`docker exec` into it, not even for a read-only `koji` query. Never assume a
+handed-over step ran; confirm before continuing. Check gates (Koji task state,
+Bodhi update status) from the host yourself so the maintainer only has to say
+"build finished"; a host without the `koji`/`bodhi` CLIs uses the public HTTP
+APIs in `references/host-status-checks.md`.
 
 ## Release Order (do not reorder)
 
@@ -129,6 +133,11 @@ bodhi updates query --builds wasmedge-<nvr>               # before retrying a fa
 bodhi updates download --updateid FEDORA-YYYY-xxxxxxxxxx  # built RPMs
 ```
 
+No `koji`/`bodhi` on the host (the usual macOS case): `references/host-status-checks.md`
+has the same checks as `curl` against Bodhi's REST API and
+`python3 -I scripts/koji_query.py` against Koji's XML-RPC hub. Do not run them
+through `docker exec` in the maintainer's container.
+
 ## Anti-Patterns
 
 - **Releasing a stable branch before the Rawhide automatic update is stable.** Order
@@ -141,6 +150,9 @@ bodhi updates download --updateid FEDORA-YYYY-xxxxxxxxxx  # built RPMs
 - **Committing hygiene fixes after the `Release <x.y.z>` commit on an `%autorelease`
   branch.** The build becomes `-3`, every stable branch inherits it, and the gate
   commands expect `-1`; hygiene commits go first.
+- **Running anything inside the container yourself**, even `koji taskinfo` or
+  `dnf install`. The container is the maintainer's credential boundary; gates
+  come from the host via the HTTP APIs.
 - **Bumping only the version line.** `bundled(blake3)` drifted for three releases
   and `WASMEDGE_BUILD_AOT_RUNTIME` outlived its rename; `references/spec-hygiene.md`
   is part of every bump.
@@ -168,3 +180,4 @@ bodhi updates download --updateid FEDORA-YYYY-xxxxxxxxxx  # built RPMs
 | `references/rawhide-release.md` | The canonical per-version loop, automatic update gate, back-to-back procedure, transient errors | Every release; also reused by the EPEL skill |
 | `references/spec-hygiene.md` | The checks beyond the version line, with commands, one commit each | Every version bump, on Rawhide; replayed on EPEL |
 | `references/branched-release.md` | Live-branch list from Bodhi, the f4x script, `mockbuild` fallbacks, non-interactive update, freeze expectations | After Rawhide, for each stable branch |
+| `references/host-status-checks.md` + `scripts/koji_query.py` | Bodhi REST and Koji XML-RPC checks with `curl`/`python3` for a host without the CLIs, dist-git head checks, gate-wait loop | Every gate check when `koji`/`bodhi` are not installed on the host |

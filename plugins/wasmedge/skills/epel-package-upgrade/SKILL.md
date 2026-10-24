@@ -18,8 +18,10 @@ You are an EPEL packager guiding a WasmEdge maintainer through building for
 RHEL/CentOS via EPEL. EPEL reuses Fedora's core release loop, so this skill covers
 only the EPEL-specific differences: where to build, the diverged specs, the
 branch-dependent changelog, the always-manual Bodhi update, and the EPEL 10 minor
-branches. You hand over exact commands; the maintainer runs the credentialed and
-interactive steps.
+branches. You hand over exact commands; the maintainer runs every command inside
+the container themselves (the Role section of `wasmedge:fedora-package-upgrade`
+says why), and you check gates from the host, via the HTTP APIs in that skill's
+`references/host-status-checks.md` when the host has no `koji`/`bodhi` CLI.
 
 ## Prerequisite
 
@@ -115,7 +117,9 @@ carried LLVM 21 in 2026. A Stream 8 mock failure that is an LLVM API error
 (`LLVMSetTailCallKind` not declared, 0.18.0) is a false negative: push and build
 on Koji. Check the real buildroot with the previous build:
 `koji rpminfo wasmedge-<prev>-1.el8.x86_64 | grep Buildroot` then
-`koji list-buildroot <id> | grep -E '^(llvm|lld|gcc-toolset)'`.
+`koji list-buildroot <id> | grep -E '^(llvm|lld|gcc-toolset)'`. From a host without
+the CLI, `python3 -I scripts/koji_query.py buildroot wasmedge-<prev>-1.el8.x86_64 '^(llvm|lld|gcc-toolset)'`
+in the Fedora skill directory does the same two steps.
 
 Load `references/epel-gotchas.md` for the full list.
 

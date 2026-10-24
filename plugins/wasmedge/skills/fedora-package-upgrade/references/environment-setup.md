@@ -1,8 +1,9 @@
 # Environment Setup — Fedora Packaging Container
 
-One-time setup for a build container and maintainer credentials. Re-run the
-container steps whenever you start a fresh container; fill in the placeholders
-once per maintainer.
+One-time setup for a build container and maintainer credentials, run by the
+maintainer (the assistant hands the blocks over; see the Role section of
+SKILL.md). Re-run the container steps whenever you start a fresh container; fill
+in the placeholders once per maintainer.
 
 ## Fill these in once
 
@@ -26,6 +27,9 @@ docker run -it --privileged --name wasmedge-rawhide -h wasmedge-rawhide fedora:r
 
 - Second terminal: `docker exec -it wasmedge-rawhide bash`
 - Shell exited: `docker start -ai wasmedge-rawhide`
+- Container created detached instead (`docker run -d ... sleep infinity`):
+  `docker start wasmedge-rawhide`, then `docker exec -it wasmedge-rawhide bash`;
+  `start -ai` would attach to `sleep` and show nothing.
 - Whole release done (EPEL included): `docker rm -f wasmedge-rawhide`
 
 ## Install the packager toolchain
