@@ -26,7 +26,7 @@ Write `${TAG}:path` with braces: in zsh a bare `$TAG:t` is a path modifier.
 | 3 | Bundled blake3 version | `git show "${TAG}:thirdparty/blake3/blake3.h" \| grep BLAKE3_VERSION_STRING` vs **both** `Provides: bundled(blake3) =` lines (main and `rt` subpackage) | Set both to the header value. 0.18.0 ships 1.5.0; the spec still said 1.2.0 / 1.3.3 |
 | 4 | Other vendored code | `git ls-tree --name-only "$TAG" thirdparty/` vs the `bundled()` Provides (`wasi-cpp-header` is `thirdparty/wasi/api.hpp`) | Add `Provides: bundled(<name>) = <ver>` for anything new the build links |
 | 5 | CMake options the spec passes | `for o in $(grep -oE 'WASMEDGE_[A-Z_]+' wasmedge.spec \| sort -u); do git show "${TAG}:CMakeLists.txt" \| grep -qE "^option\($o " \|\| echo "not an option: $o"; done` | Switch to the current name. `WASMEDGE_BUILD_AOT_RUNTIME=OFF` is a rename shim for `WASMEDGE_USE_LLVM=OFF` (still honoured in 0.18.0, with a warning) |
-| 6 | LLVM range vs the pin | `git show "${TAG}:lib/llvm/llvm.h" \| grep -n LLVM_VERSION_MAJOR` and `git show "${TAG}:cmake/Helper.cmake" \| grep -n LLVM_VERSION_MAJOR`; compare with `llvmNN-devel` in `BuildRequires` and with each EPEL buildroot's LLVM | Bump the pinned major in `BuildRequires`, `Requires`, and both `-DLLVM_DIR=` lines. A guard whose threshold is off by one is an upstream bug: 0.18.0 guards the `LLVMTailCallKind` shim with `< 17` although the C API needs 18, so LLVM 17 cannot build it |
+| 6 | LLVM range vs the pin | `git show "${TAG}:lib/llvm/llvm.h" \| grep -n LLVM_VERSION_MAJOR` and `git show "${TAG}:cmake/Helper.cmake" \| grep -n LLVM_VERSION_MAJOR`; compare with `llvmNN-devel` in `BuildRequires` and with each EPEL buildroot's LLVM | Bump the pinned major in `BuildRequires`, `Requires`, and both `-DLLVM_DIR=` lines. A guard whose threshold is off by one is an upstream bug: 0.18.0 guarded the `LLVMTailCallKind` shim with `< 17` although the C API needs 18, so LLVM 17 could not build it; fixed in 0.18.1 (#5426) |
 | 7 | `%license` / `%doc` files | `git ls-tree --name-only "$TAG" LICENSE LICENSE.spdx SECURITY.md Changelog.md README.md` | Drop or rename the `%files` entries |
 | 8 | Downstream patches | `git merge-base --is-ancestor <patch-commit> "$TAG" && echo DROP` | Remove `PatchN:` and `git rm` the file (see `rawhide-release.md`, Patch review) |
 | 9 | Upstream changelog scan | `git show "${TAG}:Changelog.md" \| awk "/^### $TAG/{f=1} /^### $PREV/{f=0} f" \| grep -niE 'cmake\|llvm\|remov\|deprecat\|install\|fmt\|spdlog\|plug-in'` | Anything that touches the build, the CLI, or the installed files becomes a spec change or a note in the update |
@@ -37,6 +37,7 @@ Items 1, 2, 6, 7, and 8 break the build when wrong. Items 3, 4, 5, and 11 are
 metadata correctness and ride along as separate commits in the same release.
 Item 9 is what tells you about a removed CLI flag or plug-in before a user does.
 
-Known drift at 0.18.0 (carry these as follow-up commits on the next release if not
-done yet): item 3 (`bundled(blake3)` 1.2.0 / 1.3.3 → 1.5.0) and item 5
-(`WASMEDGE_BUILD_AOT_RUNTIME=OFF` → `WASMEDGE_USE_LLVM=OFF` in the rt build).
+Known drift: none. Items 3 (`bundled(blake3)` → 1.5.0) and 5
+(`WASMEDGE_BUILD_AOT_RUNTIME=OFF` → `WASMEDGE_USE_LLVM=OFF`) were fixed on every
+Fedora and EPEL branch with 0.18.1 (2026-10-23/24). Record any item you leave
+unfixed here so the next release picks it up.

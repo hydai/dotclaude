@@ -111,9 +111,11 @@ How faithful each chroot is to Koji:
 | epel9 | CentOS Stream 9 build repo + EPEL 9 | RHEL 9: close (Stream is RHEL 9.next) |
 | epel8 | CentOS Stream 8 **EOL snapshot via vault** (LLVM 17.0.6, gcc-toolset-11) | RHEL 8.10, which kept LLVM rebases (llvm-devel 21.1.8 in 2026) |
 
-An epel8 mock failure that names an LLVM C API symbol (`LLVMSetTailCallKind` on
-0.18.0) is the stale chroot, not the package: push and `fedpkg build`. Check what
-Koji really has by reading the previous el8 build's buildroot:
+The 0.18.0 epel8 mock failure naming `LLVMSetTailCallKind` was the stale chroot
+meeting an upstream guard bug (fixed in 0.18.1, see below), not the package. A
+failure there is advisory: read the symbol it names (LLVM floor, below), check
+what Koji really has by reading the previous el8 build's buildroot, then push
+and `fedpkg build`:
 
 ```
 koji rpminfo wasmedge-<prev>-1.el8.x86_64 | grep Buildroot
@@ -136,12 +138,16 @@ build, read the guards in the new tag and compare them with each buildroot's LLV
 git show "${TAG}:lib/llvm/llvm.h" | grep -n 'LLVM_VERSION_MAJOR'
 ```
 
-0.18.0 uses `LLVMSetTailCallKind` (LLVM 18 C API) behind a shim guarded with
-`#if LLVM_VERSION_MAJOR < 17` in `lib/llvm/llvm.h` and `lib/llvm/llvm.cpp`, so
-LLVM ≤ 16 and ≥ 18 build but 17 does not — an upstream off-by-one (PR #4723
-introduced it, #5189 and #5040 added call sites, #5101 moved the definitions).
-EPEL buildroots in 2026 (el10 `llvm19`, el9 and el8 system LLVM 21) are above the
-gap; only the Stream 8 chroot sits in it.
+Example of a gap: 0.18.0 used `LLVMSetTailCallKind` (LLVM 18 C API) behind a shim
+guarded with `#if LLVM_VERSION_MAJOR < 17` in `lib/llvm/llvm.h` and
+`lib/llvm/llvm.cpp`, so LLVM ≤ 16 and ≥ 18 built but 17 did not — an upstream
+off-by-one (PR #4723 introduced it, #5189 and #5040 added call sites, #5101 moved
+the definitions). 0.18.1 fixed it (#5426: the guards read `< 18` and upstream
+supports LLVM 9 to 23). EPEL buildroots in 2026 (el10 `llvm19`, el9 and el8 system
+LLVM 21) were above the gap anyway; only the Stream 8 mock chroot (LLVM 17.0.6)
+sat in it, which made its 0.18.0 failure a false negative. From 0.18.1 on, an LLVM
+error from that chroot is not explained by this bug: read the symbol it names and
+the guards in the new tag before dismissing it.
 
 ## Manual Bodhi update (and the web fallback)
 

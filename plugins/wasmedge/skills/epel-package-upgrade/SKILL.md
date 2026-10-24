@@ -115,9 +115,12 @@ command. Transient failures (`RemoteDisconnected`, a push denied with
 
 **EPEL 8 mock is stale.** The `centos-stream+epel-8` chroot is the EOL CentOS
 Stream 8 snapshot (LLVM 17.0.6), but Koji builds epel8 against RHEL 8.10, which
-carried LLVM 21 in 2026. A Stream 8 mock failure that is an LLVM API error
-(`LLVMSetTailCallKind` not declared, 0.18.0) is a false negative: push and build
-on Koji. Check the real buildroot with the previous build:
+carried LLVM 21 in 2026. The 0.18.0 Stream 8 failure (`LLVMSetTailCallKind` not
+declared) was the upstream LLVM 17 guard bug, fixed in 0.18.1 (#5426, LLVM 9 to
+23 supported), so for 0.18.1 and later an LLVM error from that chroot is not
+pre-explained: read the symbol it names and the guards before dismissing it. The
+chroot stays two years and four LLVM majors behind RHEL 8.10 either way, so treat its result as
+advisory and check the real buildroot with the previous build:
 `koji rpminfo wasmedge-<prev>-1.el8.x86_64 | grep Buildroot` then
 `koji list-buildroot <id> | grep -E '^(llvm|lld|gcc-toolset)'`. From a host without
 the CLI, `python3 -I scripts/koji_query.py buildroot wasmedge-<prev>-1.el8.x86_64 '^(llvm|lld|gcc-toolset)'`
@@ -170,7 +173,8 @@ fedpkg update --type bugfix --notes 'Release <x.y.z>'     # same type as epel10
   (verified 2026-10-06 on every EPEL branch); one slip on an LLVM line → unbuildable.
 - **Assuming epel9 uses `%autorelease` because EPEL 9 supports it.** The wasmedge
   epel9 spec is literal `Release:` + hand-written changelog, like epel8. grep first.
-- **Trusting a Stream 8 mock failure.** The chroot is two years behind RHEL 8.10.
+- **Trusting a Stream 8 mock failure.** The chroot is two years behind RHEL 8.10;
+  since 0.18.1 fixed the LLVM 17 guard, read the error before dismissing it too.
 - **Starting CentOS Stream containers by default.** mock from the rawhide container
   covers epel9/epel10 faithfully and needs no extra setup.
 - **Bundling `epel-release` with an EPEL-only package** (`rpmautospec`,
