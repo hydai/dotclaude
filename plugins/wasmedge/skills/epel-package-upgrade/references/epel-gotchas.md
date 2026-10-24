@@ -18,7 +18,7 @@ Wait for the branch to be created before checking it out.
 
 EPEL 9 and 10 *support* `%autorelease`/`%autochangelog`, but support is not use:
 the wasmedge **epel10** spec uses them, the wasmedge **epel9 and epel8** specs use a
-literal `Release: 1%{?dist}` and a hand-maintained `%changelog` (state at 0.18.0).
+literal `Release: 1%{?dist}` and a hand-maintained `%changelog` (state at 0.18.1).
 Always check the branch's existing spec before deciding:
 
 ```
@@ -26,8 +26,9 @@ fedpkg switch-branch epel<N>
 grep -nE 'autorelease|autochangelog|^Release:' wasmedge.spec
 ```
 
-- `Release: %autorelease` + `%autochangelog`: nothing to do beyond a good commit
-  message (`git commit -s -m 'Release <x.y.z>'`).
+- `Release: %autorelease` + `%autochangelog`: the commit message is the changelog
+  (`git commit -s -m 'Release <x.y.z>'`); replayed hygiene fixes are their own
+  commits before it, so the NVR stays `-1`.
 - Literal `Release:` + hand-maintained `%changelog`: insert the entry at the top of
   `%changelog`; `Release:` stays `1%{?dist}` for a new version. The weekday must
   match the date or rpmbuild warns `bogus date in %changelog`, so let `date` write it:
@@ -37,6 +38,13 @@ sed -i "/^%changelog$/a * $(date +'%a %b %d %Y') <MAINTAINER_NAME> <<MAINTAINER_
 sed -n '/^%changelog/,+4p' wasmedge.spec
 git commit -s -m 'Update to <x.y.z>'
 ```
+
+Hygiene fixes replayed from rawhide (`bundled()` versions, renamed CMake options)
+become extra `- ` bullets of the same dated entry, and the branch gets one
+`Update to <x.y.z>` commit (0.18.1: `- Fix bundled(blake3) version`,
+`- Use WASMEDGE_USE_LLVM for the rt build`). On `epel10` (`%autorelease`) replay
+them as separate commits before the `Release <x.y.z>` commit instead, exactly as
+on rawhide, so the NVR stays `-1`.
 
 ## Diverging branches: never `git merge rawhide`
 
@@ -136,7 +144,7 @@ gap; only the Stream 8 chroot sits in it.
 EPEL never auto-opens a Bodhi update. After a successful Koji build:
 
 ```
-fedpkg verrel                                                     # wasmedge-<x.y.z>-1.el<N>
+fedpkg verrel                                                     # -1.el<N>; epel10 -1.el10_<next minor>
 fedpkg update --type enhancement --notes 'Update to <x.y.z>'     # no editor
 ```
 

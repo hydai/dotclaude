@@ -68,9 +68,12 @@ grep -nE 'autorelease|autochangelog|^Release:' wasmedge.spec
 ```
 
 - `Release: %autorelease` + `%autochangelog` (epel10, epel10.N): the commit message
-  is the changelog; commit as `Release <x.y.z>`.
+  is the changelog; replay the rawhide hygiene fixes as their own commits first,
+  then commit the bump as `Release <x.y.z>` so the NVR stays `-1` (same rule as
+  rawhide; 0.18.1 on epel10 is `3f935fc` with the same three commits).
 - Literal `Release: 1%{?dist}` + hand-maintained `%changelog` (epel9 **and** epel8
-  as of 0.18.0): add a dated entry; commit as `Update to <x.y.z>`.
+  as of 0.18.1): add a dated entry whose extra `- ` bullets name the hygiene fixes;
+  one commit, `Update to <x.y.z>`.
 
 Then replay the Rawhide bump. The tarball is already in the lookaside (it is per
 package), so copy the metadata instead of re-uploading:
@@ -87,13 +90,15 @@ Reconcile the body against rawhide: **keep** the platform lines (LLVM major in
 `BuildRequires`/`Requires`, `-DLLVM_DIR=`, `ExclusiveArch`, `gcc-toolset` lines,
 legacy `License:` string), **port** everything else, including the
 `references/spec-hygiene.md` commits Rawhide made this release. Then
-`fedpkg mockbuild` per Step 2, `git add -p`, commit signed, `fedpkg push`.
+`fedpkg mockbuild` per Step 2, `git add -p`, commit signed, `fedpkg verrel` (release
+number 1: `-1.el<N>`, or `-1.el10_<next minor>` on the rolling `epel10`), then
+`fedpkg push`.
 
 ### Step 4 — Build and ship a manual update
 
 ```
 fedpkg build
-fedpkg verrel                                          # wasmedge-<x.y.z>-1.el<N>
+fedpkg verrel                                          # the NVR for the update: -1.el<N>, epel10 -1.el10_<next minor>
 fedpkg update --type enhancement --notes 'Update to <x.y.z>'
 ```
 
@@ -128,7 +133,7 @@ Minor branches merge from `epel10` (**not** rawhide) — a fast-forward once
 ```
 fedpkg switch-branch epel10.N
 git merge epel10
-fedpkg push && fedpkg build && fedpkg verrel
+fedpkg verrel && fedpkg push && fedpkg build           # verrel first: expect -1.el10_N
 fedpkg update --type enhancement --notes 'Release <x.y.z>'
 ```
 

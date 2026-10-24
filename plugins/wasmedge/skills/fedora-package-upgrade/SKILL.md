@@ -59,7 +59,13 @@ reuses for the core loop.
 The version line is never the only thing to check: run
 `references/spec-hygiene.md` on every bump (C API soname, `%files devel` headers,
 `bundled()` versions, renamed CMake options, LLVM pin, `%license`/`%doc` files).
-Each drifted item is its own commit after the `Release <x.y.z>` commit.
+Each drifted item is its own commit **before** the `Release <x.y.z>` commit:
+`%autorelease` is 1 + the commits since the last change of `Version`, so hygiene
+commits made after the release commit build as `-2`, `-3` and every stable branch
+inherits that through `git merge rawhide`; made first, they add changelog entries
+under the old version and the release stays `-1` (0.18.1: `80d91f7`, `7cd2666`,
+then `74baa1a` → `wasmedge-0.18.1-1.fc46`). `fedpkg verrel` before the push shows
+which one you got.
 
 **Back-to-back Rawhide releases** (two upstream versions the same evening, so both
 stay in Koji and Bodhi history): run the whole loop for the older version, wait
@@ -93,15 +99,16 @@ the freeze lifts; no action needed. Record the update IDs
 ```
 dnf builddep -y wasmedge.spec      # needs dnf5-plugins on Rawhide
 fedpkg local                       # baseline build, confirm the env is sane
+# references/spec-hygiene.md: fix each drifted item, `git add -p && git commit -s` per item, BEFORE the bump
 sed -i 's/^%global version <old>$/%global version <x.y.z>/' wasmedge.spec
 spectool -g wasmedge.spec          # download the new source tarball
 fedpkg new-sources WasmEdge-<x.y.z>-src.tar.gz   # lookaside; rewrites sources to one line
-fedpkg local                       # rebuild with the new source
-git add -p && git commit -s -m 'Release <x.y.z>'
+fedpkg local                       # rebuild with the new source and the hygiene fixes
+git add -p && git commit -s -m 'Release <x.y.z>'   # version line + sources + .gitignore
+fedpkg verrel                      # wasmedge-<x.y.z>-1.fc<NN>; -2/-3 means a commit landed after the bump
 fedpkg push
 fedpkg build                       # Koji; the automatic Bodhi update follows in minutes
 koji latest-build f<NN> wasmedge   # gate: shows the new NVR once the update is stable
-# then references/spec-hygiene.md, one commit per drifted item
 ```
 
 ### Release-order matrix
@@ -131,6 +138,9 @@ bodhi updates download --updateid FEDORA-YYYY-xxxxxxxxxx  # built RPMs
   deletes its build; the 2023 0.13.2 → 0.13.3 pair lost four builds this way.
 - **Expecting stable branches to auto-open a Bodhi update.** Only Rawhide does; f4x
   always needs a manual `fedpkg update` (type=enhancement).
+- **Committing hygiene fixes after the `Release <x.y.z>` commit on an `%autorelease`
+  branch.** The build becomes `-3`, every stable branch inherits it, and the gate
+  commands expect `-1`; hygiene commits go first.
 - **Bumping only the version line.** `bundled(blake3)` drifted for three releases
   and `WASMEDGE_BUILD_AOT_RUNTIME` outlived its rename; `references/spec-hygiene.md`
   is part of every bump.

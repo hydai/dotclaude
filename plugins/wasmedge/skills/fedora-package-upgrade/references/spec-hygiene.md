@@ -7,10 +7,15 @@ upstream tag from a WasmEdge checkout (`git fetch --tags`), with
 result through `git merge rawhide`, and the EPEL branches replay it by hand (see
 `wasmedge:epel-package-upgrade`).
 
-**One concern per commit.** The `Release <x.y.z>` commit carries only the version
-line, `sources`, and `.gitignore`. Each drifted item below gets its own commit
-(`Fix bundled(blake3) version`, `Use WASMEDGE_USE_LLVM for the rt build`, ...), so
-`%autochangelog` and `git blame` stay readable.
+**One concern per commit, hygiene first.** Each drifted item below gets its own
+commit (`Fix bundled(blake3) version`, `Use WASMEDGE_USE_LLVM for the rt build`,
+...) **before** the `Release <x.y.z>` commit, which then carries only the version
+line, `sources`, and `.gitignore`; `%autochangelog` and `git blame` stay readable.
+`%autorelease` counts the commits since the last `Version` change, so this order
+keeps the NVR at `-1` while the reverse order ships `-3` (see
+`rawhide-release.md`, step 7). On the EPEL branches with a literal `Release:`
+(epel9, epel8) the order is irrelevant; there the fixes become extra bullets of
+the hand-written changelog entry in one `Update to <x.y.z>` commit.
 
 Write `${TAG}:path` with braces: in zsh a bare `$TAG:t` is a path modifier.
 

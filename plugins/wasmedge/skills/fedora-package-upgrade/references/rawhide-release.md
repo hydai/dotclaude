@@ -53,8 +53,9 @@ changelog are generated automatically; the commit message becomes the changelog
 entry. The version line is the only line in the **release commit** — but it is
 never the only thing to check. Run `spec-hygiene.md` now (C API soname, `%files
 devel` headers, `bundled()` versions, renamed CMake options, `%license`/`%doc`
-files, upstream changelog scan) and commit each drifted item separately after the
-release commit. The classic miss: `WASMEDGE_CAPI_VERSION` / `WASMEDGE_CAPI_SOVERSION`
+files, upstream changelog scan) and commit each drifted item separately **before**
+the release commit; step 7 explains why that order decides the release number.
+The classic miss: `WASMEDGE_CAPI_VERSION` / `WASMEDGE_CAPI_SOVERSION`
 changed upstream and `%install` fails with `mv: cannot stat '.../libwasmedge.so.<old>'`.
 (EPEL is different: `%autorelease` is unavailable on some branches and the changelog
 is written by hand. See the `wasmedge:epel-package-upgrade` skill.)
@@ -112,10 +113,21 @@ Fix any build break before continuing.
 ```
 git branch                 # confirm you are on rawhide
 git status
-git add -p                 # stage hunk by hunk: spec + sources + .gitignore
+git add -p                 # stage hunk by hunk: spec version line + sources + .gitignore
 git commit -s -m 'Release <x.y.z>'
+fedpkg verrel              # wasmedge-<x.y.z>-1.fc<NN>
 fedpkg push
 ```
+
+`%autorelease` is 1 + the number of commits since the last commit that changed
+`Version`, so the release commit must be the newest commit on the branch. Hygiene
+commits after it build as `-2`, `-3`, and the fast-forwarded stable branches
+inherit that number; hygiene commits before it only add `%autochangelog` entries
+under the old version (`0.18.0-2`, `0.18.0-3`) and the release builds as `-1`.
+Verified 2026-10-23: `80d91f7 Fix bundled(blake3) version`, `7cd2666 Use
+WASMEDGE_USE_LLVM for the rt build`, `74baa1a Release 0.18.1` →
+`wasmedge-0.18.1-1.fc46`. If `fedpkg verrel` prints anything but `-1`, fix the
+commit order before `fedpkg push`.
 
 `fedpkg push` is plain git over SSH; it needs the SSH key, not a browser. If the
 server answers `Unspecified ref refs/heads/<branch> is blocked` / `Denied push for

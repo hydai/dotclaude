@@ -39,9 +39,9 @@ fedpkg mockbuild                        # builds the SRPM and mock-tests it in t
 git status
 git branch
 read -p "Ready to push? <Ctrl-C> to cancel"   # human gate
+fedpkg verrel                           # must print wasmedge-$VERSION-1.fc$BRANCH; -2/-3 = a commit after the bump
 fedpkg push
 fedpkg build
-fedpkg verrel                           # must print wasmedge-$VERSION-1.fc$BRANCH
 fedpkg update --type enhancement --notes "Release $VERSION"
 ```
 
@@ -52,6 +52,9 @@ fedpkg update --type enhancement --notes "Release $VERSION"
   Fedora stable branches. It has always been a fast-forward for wasmedge (older
   branches also pick up mass-rebuild commits, harmless under `%autorelease`).
   Confirm first: `git merge-base --is-ancestor origin/f$BRANCH origin/rawhide`.
+- **`fedpkg verrel` before the push** must print the same release number Rawhide
+  shipped. If Rawhide already went out as `-2`/`-3`, keep that number here and in
+  the gate commands; do not rewrite pushed dist-git history to get `-1`.
 - **`fedpkg mockbuild`** builds the SRPM *and* mock-tests it in the branch's chroot
   in one step (auto-selecting `fedora-$BRANCH-<arch>`). It compiles both cmake
   configurations, so expect roughly twice the `fedpkg local` time (2.5 minutes on an
