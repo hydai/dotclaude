@@ -181,7 +181,8 @@ add notes, Submit.
 
 ## Transient infrastructure errors: retry once
 
-Seen on 2026-10-06 and 2026-07-06, each fixed by an immediate retry:
+Seen on 2026-10-23 (f43), 2026-10-06, and 2026-07-06, each fixed by an immediate
+retry:
 
 - `fedpkg update` → `Could not generate update request: ('Connection aborted.',
   RemoteDisconnected(...))`. Bodhi dropped the connection. Before retrying, make

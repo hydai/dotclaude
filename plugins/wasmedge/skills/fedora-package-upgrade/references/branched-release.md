@@ -85,7 +85,12 @@ fedpkg update --type $TYPE --notes "Release $VERSION"
   earlier with +3 karma. `CI Status: ... 1 result missing` / `gating: waiting`
   right after submission is Fedora CI still running; it passes within the hour.
 - `frozen` release: the update stays in `testing` until the Final Freeze lifts, then
-  lands with no action from you.
+  lands with no action from you. If the previous version's update is still in
+  `testing` there with `request=stable` (its autotime fired during the freeze),
+  submitting the new one does **not** obsolete it: Bodhi skips updates that
+  already request stable. Expected; after the freeze the old one goes stable
+  first and the new one follows after its own testing time (F45, 0.18.0 →
+  0.18.1, 2026-10-23).
 
 ## After all branches
 

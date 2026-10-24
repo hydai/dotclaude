@@ -95,7 +95,9 @@ Confirm the Koji build finished and a Bodhi update exists for each branch: the
 Rawhide one is automatic and already stable; every stable branch one is manual,
 goes to `testing`, and reaches stable on autotime (7 days, karma 0) or karma. A
 branched release in `frozen` state (Final Freeze) keeps its update in testing until
-the freeze lifts; no action needed. Record the update IDs
+the freeze lifts; no action needed, and if the previous version's update is still
+in testing there with `request=stable`, the new one does not obsolete it (both
+land in order once the freeze lifts). Record the update IDs
 (form `FEDORA-YYYY-xxxxxxxxxx`) for downloads and status checks.
 
 ## Quick Reference
