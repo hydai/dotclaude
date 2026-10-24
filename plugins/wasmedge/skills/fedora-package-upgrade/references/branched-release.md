@@ -30,6 +30,7 @@ set -v
 
 VERSION=<x.y.z>
 BRANCH=45          # one of the live releases from `bodhi releases list`
+TYPE=bugfix        # bugfix when upstream's changelog section is fixes-only, else enhancement
 
 echo "Release $VERSION at f$BRANCH..."
 fedpkg switch-branch f$BRANCH
@@ -42,7 +43,7 @@ read -p "Ready to push? <Ctrl-C> to cancel"   # human gate
 fedpkg verrel                           # must print wasmedge-$VERSION-1.fc$BRANCH; -2/-3 = a commit after the bump
 fedpkg push
 fedpkg build
-fedpkg update --type enhancement --notes "Release $VERSION"
+fedpkg update --type $TYPE --notes "Release $VERSION"
 ```
 
 ## Notes
@@ -65,8 +66,11 @@ fedpkg update --type enhancement --notes "Release $VERSION"
 - **mock arch** is the builder's native arch — a valid smoke test, since Koji builds
   all arches anyway.
 - **`fedpkg update`** is required: stable branches do NOT auto-open a Bodhi update.
-  The `--type enhancement --notes` form creates it without opening an editor and
-  prints the `FEDORA-YYYY-...` ID. The first call logs in to Bodhi; later calls
+  The `--type $TYPE --notes` form creates it without opening an editor and
+  prints the `FEDORA-YYYY-...` ID. Type: `bugfix` for a fixes-only upstream
+  release (0.18.1), `enhancement` otherwise. Notes are one line for this package
+  (`Release <x.y.z>`, every update since 2023); the upstream changelog carries
+  the detail. The first call logs in to Bodhi; later calls
   reuse the cached token. If it fails with `RemoteDisconnected`, check
   `bodhi updates query --builds wasmedge-$VERSION-1.fc$BRANCH` (nothing created →
   retry once); if the login hangs on a localhost callback, see the EPEL skill's

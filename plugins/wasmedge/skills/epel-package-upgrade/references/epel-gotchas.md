@@ -149,14 +149,21 @@ EPEL never auto-opens a Bodhi update. After a successful Koji build:
 
 ```
 fedpkg verrel                                                     # -1.el<N>; epel10 -1.el10_<next minor>
-fedpkg update --type enhancement --notes 'Update to <x.y.z>'     # no editor
+fedpkg update --type bugfix --notes 'Update to <x.y.z>'          # epel9, epel8; no editor
+fedpkg update --type bugfix --notes 'Release <x.y.z>'            # epel10, epel10.N
 ```
+
+The type follows the upstream changelog section: `bugfix` when it lists only
+fixed issues (0.18.1), `enhancement` otherwise. Notes are one line, matching
+every earlier update of this package (`Update to <x.y.z>` on epel8/9,
+`Release <x.y.z>` on the `%autorelease` branches).
 
 This works for every EPEL branch, epel8 included, as long as the `bodhi-client`
 doing it is ≥ 6.0.0 (the rawhide container's is). Only a Stream 8 container's own
 client is too old; from there use the web UI:
 https://bodhi.fedoraproject.org/updates/new — enter the build NVR
-(`wasmedge-<x.y.z>-<rel>.el<N>`), set type=enhancement, add notes, Submit.
+(`wasmedge-<x.y.z>-<rel>.el<N>`), set the type (bugfix or enhancement, as above),
+add notes, Submit.
 
 ## Transient infrastructure errors: retry once
 

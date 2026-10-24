@@ -101,7 +101,9 @@ number 1: `-1.el<N>`, or `-1.el10_<next minor>` on the rolling `epel10`), then
 ```
 fedpkg build
 fedpkg verrel                                          # the NVR for the update: -1.el<N>, epel10 -1.el10_<next minor>
-fedpkg update --type enhancement --notes 'Update to <x.y.z>'
+# notes follow the branch's commit message; --type enhancement when upstream added features
+fedpkg update --type bugfix --notes 'Update to <x.y.z>'   # epel9, epel8
+fedpkg update --type bugfix --notes 'Release <x.y.z>'     # epel10, epel10.N
 ```
 
 EPEL never auto-opens a Bodhi update. `fedpkg update` works for **every** EPEL
@@ -138,7 +140,7 @@ Minor branches merge from `epel10` (**not** rawhide) — a fast-forward once
 fedpkg switch-branch epel10.N
 git merge epel10
 fedpkg verrel && fedpkg push && fedpkg build           # verrel first: expect -1.el10_N
-fedpkg update --type enhancement --notes 'Release <x.y.z>'
+fedpkg update --type bugfix --notes 'Release <x.y.z>'     # same type as epel10
 ```
 
 ## Quick Reference
@@ -157,7 +159,8 @@ fedpkg update --type enhancement --notes 'Release <x.y.z>'
 - No `git merge rawhide`: version sed + `git checkout rawhide -- sources .gitignore`
   + reconcile diff.
 - Changelog per branch style (above). `%autochangelog` reads the commit message.
-- Bodhi update is **always manual** (`fedpkg update --type enhancement --notes`).
+- Bodhi update is **always manual** (`fedpkg update --type bugfix|enhancement --notes`,
+  one-line notes).
 - Local test is mock from the rawhide container; Stream 8 results are advisory.
 - `fedora-review` / `fedora-packager-kerberos` absent on Stream images — expected.
 
