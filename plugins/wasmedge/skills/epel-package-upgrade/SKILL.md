@@ -165,7 +165,8 @@ fedpkg update --type bugfix --notes 'Release <x.y.z>'     # same type as epel10
 - Bodhi update is **always manual** (`fedpkg update --type bugfix|enhancement --notes`,
   one-line notes).
 - Local test is mock from the rawhide container; Stream 8 results are advisory.
-- `fedora-review` / `fedora-packager-kerberos` absent on Stream images — expected.
+- `fedora-review` is absent on Stream images (expected); `fedora-packager-kerberos`
+  installs from EPEL once `epel-release` is in (`references/epel-environments.md`).
 
 ## Anti-Patterns
 
