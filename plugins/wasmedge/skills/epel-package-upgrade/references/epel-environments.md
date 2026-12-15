@@ -40,8 +40,9 @@ repos at `vault.centos.org` first. `glibc-langpack-en` silences a locale warning
 
 **This userland is frozen at the May 2024 snapshot** (LLVM 17.0.6, gcc-toolset-11),
 while Koji builds `epel8` against RHEL 8.10, which kept receiving LLVM rebases
-(21.1.8 in 2026). A `fedpkg local` here that fails on an LLVM API is a false
-negative — the same caveat as the Stream 8 mock chroot in `epel-gotchas.md`.
+(22.1.8 in December 2026). Judge a failed `fedpkg local` here as you would a failed
+Stream 8 mock (`epel-gotchas.md`): only an LLVM error can be the stale snapshot, so
+read the symbol it names first, and treat any other error as real.
 
 ```
 docker pull quay.io/centos/centos:stream8
