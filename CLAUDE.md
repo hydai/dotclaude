@@ -35,7 +35,6 @@ plugins/
 | `codereview` | `linus` command |
 | `design-system` | `linear-dark` skill |
 | `release-automation` | `knope-rust` skill |
-| `dev-journal` | `implementation-notes` skill |
 | `thinking-tools` | `perspective` skill |
 | `gtm-tools` | `gtm` skill |
 | `pr-workflow` | `copilot-iterate` skill |

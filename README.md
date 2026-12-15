@@ -28,14 +28,6 @@ Skills for setting up automated release workflows in Rust projects.
 |:----------|:-----|:------------|
 | `knope-rust` | Skill | Activates when setting up knope release automation for Rust projects. Provides knope.toml configuration, SHA-pinned GitHub Actions workflow templates, multi-platform build matrix, crates.io OIDC publishing, and pitfall avoidance for knope 0.22.2. |
 
-### dev-journal
-
-Skills for keeping running engineering notes during implementation — decisions, deviations, tradeoffs, and followups.
-
-| Component | Type | Description |
-|:----------|:-----|:------------|
-| `implementation-notes` | Skill | Activates when implementing a SPEC/PLAN, building a multi-step feature, or when the user asks to keep a running log. Maintains an `implementation-notes.md` (or `.html`) file alongside the code, capturing decisions outside the spec, deviations from spec, tradeoffs, open questions, and followups — written *while* the work happens, not after. |
-
 ### thinking-tools
 
 Skills for switching perspectives and reasoning through problems using established mental models.
@@ -78,7 +70,6 @@ Add this marketplace and install any plugin:
 /plugin install codereview@dotclaude
 /plugin install design-system@dotclaude
 /plugin install release-automation@dotclaude
-/plugin install dev-journal@dotclaude
 /plugin install thinking-tools@dotclaude
 /plugin install gtm-tools@dotclaude
 /plugin install pr-workflow@dotclaude
