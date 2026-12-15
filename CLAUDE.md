@@ -36,7 +36,6 @@ plugins/
 | `design-system` | `linear-dark` skill |
 | `release-automation` | `knope-rust` skill |
 | `thinking-tools` | `perspective` skill |
-| `gtm-tools` | `gtm` skill |
 | `pr-workflow` | `copilot-iterate` skill |
 | `wasmedge` | `fedora-package-upgrade`, `epel-package-upgrade` skills |
 

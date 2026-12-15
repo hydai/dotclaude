@@ -36,14 +36,6 @@ Skills for switching perspectives and reasoning through problems using establish
 |:----------|:-----|:------------|
 | `perspective` | Skill | Activates when the user asks to switch perspectives or think from a specific thinker's viewpoint. Loads one of ten distilled "thinking operating systems" (Elon Musk, Richard Feynman, Charlie Munger, Naval Ravikant, Steve Jobs, Nassim Taleb, Ilya Sutskever, Andrej Karpathy, Paul Graham, Donald Trump) and responds in that persona. Adapted from [nuwa-skill](https://github.com/alchaincyf/nuwa-skill) (MIT). |
 
-### gtm-tools
-
-Skills for go-to-market strategy — codebase-aware GTM document generation with multi-session interview support.
-
-| Component | Type | Description |
-|:----------|:-----|:------------|
-| `gtm` | Skill | Activates when the user says "gtm", "go to market", "GTM plan", "brand strategy", or asks to generate marketing/positioning documents. Scans the codebase, runs a 5-phase interview (product, audience, competition, brand, channels) across multiple sessions, and produces 4 strategy documents (brand strategy, market landscape, messaging framework, channel playbook) plus a `gtm-state.yaml` for session resume. Templates kept in `references/` for progressive disclosure. |
-
 ### pr-workflow
 
 Skills for driving GitHub PR review workflows — Copilot iteration loops, thread bookkeeping.
@@ -71,7 +63,6 @@ Add this marketplace and install any plugin:
 /plugin install design-system@dotclaude
 /plugin install release-automation@dotclaude
 /plugin install thinking-tools@dotclaude
-/plugin install gtm-tools@dotclaude
 /plugin install pr-workflow@dotclaude
 /plugin install wasmedge@dotclaude
 ```
