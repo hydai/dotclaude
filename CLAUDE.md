@@ -38,7 +38,7 @@ plugins/
 | `dev-journal` | `implementation-notes` skill |
 | `thinking-tools` | `perspective` skill |
 | `writing-tools` | `humanly` skill |
-| `agent-workflow` | `handoff`, `worktree-handoff` skills |
+| `agent-workflow` | `handoff` skill |
 | `retro-tools` | `session-retro`, `post-mortem`, `second-opinion` skills |
 | `gtm-tools` | `gtm` skill |
 | `pr-workflow` | `copilot-iterate` skill |
