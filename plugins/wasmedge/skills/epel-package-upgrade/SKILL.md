@@ -92,7 +92,8 @@ Reconcile the body against rawhide: **keep** the platform lines (LLVM major in
 `BuildRequires`/`Requires`, `-DLLVM_DIR=`, `ExclusiveArch`, `gcc-toolset` lines,
 legacy `License:` string, the epel8 spdlog `Patch0` until the new tag has its fix,
 `references/epel-gotchas.md`), **port** everything else, including the
-`references/spec-hygiene.md` commits Rawhide made this release. Then
+spec-hygiene commits Rawhide made this release (`references/spec-hygiene.md` in the
+Fedora skill). Then
 `fedpkg mockbuild` per Step 2, `git add -p`, commit signed, `fedpkg verrel` (release
 number 1: `-1.el<N>`, or `-1.el10_<next minor>` on the rolling `epel10`), then
 `fedpkg push`.

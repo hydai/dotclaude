@@ -76,7 +76,7 @@ Read the diff line by line:
   `source /opt/rh/gcc-toolset-11/enable`, `%undefine _annotated_build`, the legacy
   `License:` string, the literal `Release:` and `%changelog`.
 - **PORT** everything else: new `%files` entries, build flags, and whatever the
-  `spec-hygiene.md` commits changed on rawhide this release (`bundled()`
+  Fedora skill's `spec-hygiene.md` commits changed on rawhide this release (`bundled()`
   versions, renamed CMake options). When rawhide's spec changed nothing but the
   version line (0.17.2, 0.18.0), the diff shows only platform lines and you are done.
 
