@@ -90,7 +90,8 @@ diff <(git show rawhide:wasmedge.spec) wasmedge.spec     # reconcile; see gotcha
 
 Reconcile the body against rawhide: **keep** the platform lines (LLVM major in
 `BuildRequires`/`Requires`, `-DLLVM_DIR=`, `ExclusiveArch`, `gcc-toolset` lines,
-legacy `License:` string), **port** everything else, including the
+legacy `License:` string, the epel8 spdlog `Patch0` until the new tag has its fix,
+`references/epel-gotchas.md`), **port** everything else, including the
 `references/spec-hygiene.md` commits Rawhide made this release. Then
 `fedpkg mockbuild` per Step 2, `git add -p`, commit signed, `fedpkg verrel` (release
 number 1: `-1.el<N>`, or `-1.el10_<next minor>` on the rolling `epel10`), then
@@ -116,18 +117,21 @@ command. Transient failures (`RemoteDisconnected`, a push denied with
 `bodhi updates new` turns autotime and autokarma off unless you pass
 `--autotime --autokarma` (`references/epel-gotchas.md`).
 
-**EPEL 8 mock is stale.** The `centos-stream+epel-8` chroot is the EOL CentOS
-Stream 8 snapshot (LLVM 17.0.6), but Koji builds epel8 against RHEL 8.10, which
-carried LLVM 21 in 2026. The 0.18.0 Stream 8 failure (`LLVMSetTailCallKind` not
-declared) was the upstream LLVM 17 guard bug, fixed in 0.18.1 (#5426, LLVM 9 to
-23 supported), so for 0.18.1 and later an LLVM error from that chroot is not
-pre-explained: read the symbol it names and the guards before dismissing it. The
-chroot stays two years and four LLVM majors behind RHEL 8.10 either way, so treat its result as
-advisory and check the real buildroot with the previous build:
-`koji rpminfo wasmedge-<prev>-1.el8.x86_64 | grep Buildroot` then
-`koji list-buildroot <id> | grep -E '^(llvm|lld|gcc-toolset)'`. From a host without
-the CLI, `python3 -I scripts/koji_query.py buildroot wasmedge-<prev>-1.el8.x86_64 '^(llvm|lld|gcc-toolset)'`
-in the Fedora skill directory does the same two steps.
+**EPEL 8 mock: stop on every failure.** The `centos-stream+epel-8` chroot is the
+EOL CentOS Stream 8 snapshot. It is stale only in what RHEL provides: LLVM 17.0.6,
+while Koji's RHEL 8.10 buildroot had llvm-devel 22.1.8 in December 2026. What EPEL 8
+provides (spdlog 1.5.0, fmt 6.2.1) is the same in mock and on Koji, so an error there
+is real: 0.18.2 failed in both at `spdlog/pattern_formatter.h: No such file or
+directory`. Fix such an error before the push (a conditional downstream patch,
+`references/epel-gotchas.md`). Only an LLVM error can be the stale chroot (0.18.0:
+`LLVMSetTailCallKind` not declared, an upstream guard bug fixed in 0.18.1). For an
+LLVM error, read the symbol it names and the guards, and check the real buildroot
+with the previous build: `koji rpminfo wasmedge-<prev>-1.el8.x86_64 | grep Buildroot`
+then `koji list-buildroot <id> | grep -E '^(llvm|lld|gcc-toolset)'`. From a host
+without the CLI, `python3 -I scripts/koji_query.py buildroot wasmedge-<prev>-1.el8.x86_64 '^(llvm|lld|gcc-toolset)'`
+in the Fedora skill directory does the same two steps. A release script stops at a
+failed epel8 mockbuild as on any branch: no `|| true`, and no "stale chroot" message
+followed by the push prompt.
 
 Load `references/epel-gotchas.md` for the full list.
 
@@ -157,8 +161,8 @@ fedpkg update --type bugfix --notes 'Release <x.y.z>'     # same type as epel10
 |:-------|:---------------|:-----------|:-----|
 | `epel10` | CentOS Stream 10 (`epel10.N-build`, N = next minor) | `%autorelease` | `llvm19` compat from EPEL 10 itself |
 | `epel10.N` | RHEL 10.N / Stream snapshot | `%autorelease` | same |
-| `epel9` | RHEL 9 | literal Release + manual changelog | system `llvm-devel` |
-| `epel8` | RHEL 8.10 | literal Release + manual changelog + `gcc-toolset-11` | system `llvm-devel` (21 in 2026) |
+| `epel9` | RHEL 9 | literal Release + manual changelog | system `llvm-devel` (22.1.8 in December 2026) |
+| `epel8` | RHEL 8.10 | literal Release + manual changelog + `gcc-toolset-11` + spdlog `Patch0` (since 0.18.2) | system `llvm-devel` (22.1.8 in December 2026) |
 
 ### EPEL deltas vs the Fedora loop
 
@@ -167,7 +171,8 @@ fedpkg update --type bugfix --notes 'Release <x.y.z>'     # same type as epel10
 - Changelog per branch style (above). `%autochangelog` reads the commit message.
 - Bodhi update is **always manual** (`fedpkg update --type bugfix|enhancement|security
   --notes`, one-line notes, `--severity` with security).
-- Local test is mock from the rawhide container; Stream 8 results are advisory.
+- Local test is mock from the rawhide container. An epel8 failure stops the release;
+  only an LLVM error can be the stale chroot.
 - `fedora-review` is absent on Stream images (expected); `fedora-packager-kerberos`
   installs from EPEL once `epel-release` is in (`references/epel-environments.md`).
 
@@ -177,8 +182,9 @@ fedpkg update --type bugfix --notes 'Release <x.y.z>'     # same type as epel10
   (verified 2026-10-06 on every EPEL branch); one slip on an LLVM line → unbuildable.
 - **Assuming epel9 uses `%autorelease` because EPEL 9 supports it.** The wasmedge
   epel9 spec is literal `Release:` + hand-written changelog, like epel8. grep first.
-- **Trusting a Stream 8 mock failure.** The chroot is two years behind RHEL 8.10;
-  since 0.18.1 fixed the LLVM 17 guard, read the error before dismissing it too.
+- **Pushing epel8 after a failed mockbuild.** Only LLVM is stale in the chroot; the
+  EPEL 8 libraries match Koji. 0.18.2 was pushed after a `spdlog/pattern_formatter.h`
+  failure that a script called stale, and Koji failed the same way.
 - **Starting CentOS Stream containers by default.** mock from the rawhide container
   covers epel9/epel10 faithfully and needs no extra setup.
 - **Bundling `epel-release` with an EPEL-only package** (`rpmautospec`,
@@ -194,14 +200,14 @@ fedpkg update --type bugfix --notes 'Release <x.y.z>'     # same type as epel10
 - **Reading a big fmt-6 / spdlog error count as "EPEL 8 can't take this release."**
   Count ≠ difficulty — mechanical breakage (const-ness, formatter context type,
   missing `detail` symbols) is guardable, and 0.17.0 shipped to EPEL 8 this way;
-  since 0.17.1 the guards are upstream and no patch is needed.
+  since 0.17.1 the fmt guards are upstream (epel8 needs one spdlog patch since 0.18.2).
   Triage the *kinds* of error first; see `references/epel-gotchas.md`.
 
 ## Reference Guide
 
 | File | Contains | Load When |
 |:-----|:---------|:----------|
-| `references/epel-gotchas.md` | Changelog per branch, spec reconciliation, mock from the rawhide container and the Stream 8 staleness, LLVM floor of a release, transient Bodhi/dist-git errors, OIDC localhost-callback fix, fmt/spdlog compat history | Releasing on any EPEL branch |
+| `references/epel-gotchas.md` | Changelog per branch, spec reconciliation, mock from the rawhide container and which Stream 8 failures are real, LLVM floor of a release, manual Bodhi update, transient Bodhi/dist-git errors, OIDC localhost-callback fix, fmt/spdlog walls and the epel8 spdlog 1.5 patch | Releasing on any EPEL branch |
 | `references/epel-environments.md` | Fallback per-version CentOS Stream container + repo setup (8/9/10) | Only when mock cannot be used |
 | `wasmedge:fedora-package-upgrade` → `references/spec-hygiene.md` | The checks beyond the version line | Replaying the Rawhide commits onto an EPEL spec |
 

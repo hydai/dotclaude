@@ -95,6 +95,8 @@ A downstream patch may already be in the new tag. Confirm and drop it:
 git merge-base --is-ancestor <commit> <newtag>   # exit 0 → already upstream, drop the patch
 ```
 
+The epel8 spdlog patch has its own tarball check (last subsection).
+
 ## Mock from the rawhide container (default), and why Stream 8 lies
 
 The Fedora rawhide container's `mock-core-configs` ships the EPEL chroots, so no
@@ -103,7 +105,7 @@ Stream container is needed:
 ```
 fedpkg mockbuild                                        # epel10: auto-selects epel-10-<arch>
 fedpkg mockbuild --root centos-stream+epel-9-<arch>     # epel9: no epel-9-<arch>.cfg exists
-fedpkg mockbuild --root centos-stream+epel-8-<arch>     # epel8: advisory only, see below
+fedpkg mockbuild --root centos-stream+epel-8-<arch>     # epel8: only LLVM can be stale, see below
 ```
 
 fedpkg derives the config name as `epel-<N>-<arch>` from the branch; only
@@ -117,13 +119,13 @@ How faithful each chroot is to Koji:
 |:-------|:------------|:---------------|
 | epel10 | CentOS Stream 10 build repo (kojihub.stream.centos.org) + EPEL 10 | `epel10.N-build`: the same CentOS Stream 10 repos |
 | epel9 | CentOS Stream 9 build repo + EPEL 9 | RHEL 9: close (Stream is RHEL 9.next) |
-| epel8 | CentOS Stream 8 **EOL snapshot via vault** (LLVM 17.0.6, gcc-toolset-11) | RHEL 8.10, which kept LLVM rebases (llvm-devel 21.1.8 in 2026) |
+| epel8 | CentOS Stream 8 **EOL snapshot via vault** (LLVM 17.0.6, gcc-toolset-11) + EPEL 8 | RHEL 8.10, which kept LLVM rebases (llvm-devel 21.1.8 in October 2026, 22.1.8 in December) + the same EPEL 8 (spdlog 1.5.0, fmt 6.2.1) |
 
-The 0.18.0 epel8 mock failure naming `LLVMSetTailCallKind` was the stale chroot
-meeting an upstream guard bug (fixed in 0.18.1, see below), not the package. A
-failure there is advisory: read the symbol it names (LLVM floor, below), check
-what Koji really has by reading the previous el8 build's buildroot, then push
-and `fedpkg build`:
+Only an LLVM error can be the stale chroot. The 0.18.0 epel8 mock failure naming
+`LLVMSetTailCallKind` was the chroot meeting an upstream guard bug (fixed in 0.18.1,
+see below), not the package. For an LLVM error, read the symbol it names (LLVM
+floor, below), check what Koji really has by reading the previous el8 build's
+buildroot, then push and `fedpkg build`:
 
 ```
 koji rpminfo wasmedge-<prev>-1.el8.x86_64 | grep Buildroot
@@ -133,6 +135,12 @@ koji list-buildroot <buildroot-id> | grep -E '^(llvm|lld|gcc-toolset)'
 From a host without the CLI the same two steps are
 `python3 -I scripts/koji_query.py buildroot wasmedge-<prev>-1.el8.x86_64 '^(llvm|lld|gcc-toolset)'`,
 run in the Fedora skill directory (`wasmedge:fedora-package-upgrade`).
+
+Any other error is real, because mock and Koji use the same EPEL 8 packages.
+0.18.2 failed in both at `spdlog/pattern_formatter.h: No such file or directory`
+(Dependency-version walls, below). Fix it and run mock again before the push. A
+release script stops at a failed epel8 mockbuild; it does not print "stale chroot"
+and go on to the push prompt.
 
 If mock dies before compiling because podman cannot pull the bootstrap image, add
 `-- --no-bootstrap-image` to the `fedpkg mockbuild` line.
@@ -231,8 +239,8 @@ docker exec <container> curl -s '<the full http://localhost:PORT/?code=… the b
 Older EPEL ships system libraries (fmt, spdlog, …) older than upstream's pins:
 RHEL 8 fmt 6.2.1 / spdlog 1.5, RHEL 9 fmt 8.1.1 / spdlog 1.10. Since 0.17.1 the
 guards are upstream (`include/common/fmt.h`, `int128.h`, `spdlog.cpp`;
-0.18.0 advertises fmt 6 to 12.2), so no downstream patch is needed and both
-branches build patch-free. Keep the history for the next wall:
+0.18.0 advertises fmt 6 to 12.2). epel9 builds patch-free; epel8 carries one
+spdlog patch since 0.18.2 (last subsection). Keep the history for the next wall:
 
 The build error names the missing header/symbol (e.g. a missing
 `<spdlog/sinks/callback_sink.h>` or `fmt::detail::uint128_fallback`). Two options:
@@ -273,3 +281,19 @@ is rescuable even **several** majors behind. Two outcomes from 0.17.0, both ship
   ~127 lines over 13 files, **replacing** the branch's old 1664-line
   `wasmedge-revert-fmt.patch`. Built on Koji (x86_64 + aarch64) and shipped to
   EPEL 8. Every hunk was conditional, which is why it could be upstreamed in 0.17.1.
+
+### epel8 spdlog 1.5 patch (since 0.18.2)
+
+The wasi_logging plug-in includes `<spdlog/pattern_formatter.h>` since #5582;
+spdlog 1.6 moved that header out of `spdlog/details/`. epel8 carries `Patch0:
+0001-wasi-logging-spdlog-1.5.patch`, a `__has_include` fallback (dist-git
+`8d499e5`); upstream PR #5836 makes the same change. At each bump, check the new
+tarball first:
+
+```
+tar -xzOf WasmEdge-<x.y.z>-src.tar.gz wasmedge/lib/plugin/wasi_logging/func.cpp | grep -n 'pattern_formatter.h'
+```
+
+A `spdlog/details/pattern_formatter.h` line means the fix is upstream: drop
+Patch0, its spec comment, and the patch file. Otherwise keep the patch; if
+`%prep` fails, refresh it against the new `func.cpp`.
