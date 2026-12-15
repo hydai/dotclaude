@@ -43,8 +43,10 @@ jobs:
           version: 0.22.2
 
       - name: Run knope prepare-release
-        run: knope prepare-release --verbose
-        continue-on-error: true
+        shell: bash
+        run: |
+          log="$RUNNER_TEMP/knope.log"
+          knope prepare-release --verbose 2>&1 | tee "$log" || grep -q 'releases::no_release' "$log"
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 ```
@@ -55,7 +57,7 @@ jobs:
 - `step-security/harden-runner` audits network egress for supply-chain security
 - `fetch-depth: 0` is required — knope reads full git history to find commits since the last release tag
 - Git user config is required for knope's `Command` steps that run `git commit`
-- `continue-on-error: true` allows graceful no-op when no conventional commits exist
+- The `grep` lets the run pass when there is nothing to release. Every other knope error still fails it
 - `--verbose` flag provides detailed output for debugging
 - `GITHUB_TOKEN` is automatically provided by GitHub Actions
 

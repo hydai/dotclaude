@@ -167,17 +167,20 @@ GitHub Actions runners have no git user identity by default. Knope's `Command` s
 
 The `41898282+` prefix is the numeric user ID for the `github-actions[bot]` account. Using this ID ensures commits are properly attributed to the bot in GitHub's UI.
 
-## 12. continue-on-error for Graceful No-Op
+## 12. Let Only "Nothing to Release" Pass
 
-When there are no conventional commits since the last release, `knope prepare-release` exits with a non-zero status. This fails the workflow even though "nothing to release" is a valid outcome.
+When there are no releasable commits since the last release, `knope prepare-release` exits with a non-zero status and the code `releases::no_release`. That is a valid outcome, so the step lets this one code pass:
 
-**Add `continue-on-error` and `--verbose` to the prepare-release step:**
 ```yaml
 - name: Run knope prepare-release
-  run: knope prepare-release --verbose
-  continue-on-error: true
+  shell: bash
+  run: |
+    log="$RUNNER_TEMP/knope.log"
+    knope prepare-release --verbose 2>&1 | tee "$log" || grep -q 'releases::no_release' "$log"
   env:
     GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 ```
 
-The `--verbose` flag provides detailed output for debugging when things do go wrong. Combined with `continue-on-error`, the workflow succeeds cleanly when there's nothing to release while still logging what knope evaluated.
+`shell: bash` is required. It turns on `pipefail`, and without that the pipe hides knope's exit status.
+
+Don't use `continue-on-error: true` instead. It also hides real errors, such as a `knope.toml` that a newer knope no longer accepts, and the only symptom is a release PR that never appears.
