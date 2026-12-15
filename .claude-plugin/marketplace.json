@@ -39,11 +39,6 @@
       "description": "Skills for packaging context across agent sessions, machines, and tools"
     },
     {
-      "name": "retro-tools",
-      "source": "./plugins/retro-tools",
-      "description": "Skills for retrospective analysis — post-mortem bug archaeology"
-    },
-    {
       "name": "gtm-tools",
       "source": "./plugins/gtm-tools",
       "description": "Skills for go-to-market strategy — codebase-aware GTM document generation with multi-session interview support"

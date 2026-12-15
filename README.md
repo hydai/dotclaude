@@ -52,15 +52,6 @@ Skills for packaging context across agent sessions, machines, and tools.
 |:----------|:-----|:------------|
 | `handoff` | Skill | Activates on `/handoff` or when the user wants to package current session state for another agent (a fresh Claude Code session, Codex, ChatGPT, or an agent on another machine). Prints a self-contained markdown handoff document inline — no file written, no worktree created — covering goal, current state, next step, decisions, dead ends, environment, and relevant files. |
 
-### retro-tools
-
-Skills for retrospective analysis — post-mortem bug archaeology.
-
-| Component | Type | Description |
-|:----------|:-----|:------------|
-| `post-mortem` | Skill | Activates when the user says "post-mortem", "trace this bug", or describes a regression that appeared in a specific version. Walks git history to find the introduction commit by first locating the fix commit, then traces the causal chain through diffs and commit messages, and produces a structured markdown report (timeline, root cause, prevention measures). Works with any git repo and default branch. |
-| `second-opinion` | Skill | Activates when the user says "second opinion", "challenge this plan", "adversarial review", or asks for an independent take on a plan or spec. Dispatches the document to Codex CLI (with a clean-context subagent fallback) for a 5-dimension critique (Completeness, Consistency, Clarity, Scope, Feasibility). Findings are advisory — each must be explicitly adopted by the user. |
-
 ### gtm-tools
 
 Skills for go-to-market strategy — codebase-aware GTM document generation with multi-session interview support.
@@ -98,7 +89,6 @@ Add this marketplace and install any plugin:
 /plugin install dev-journal@dotclaude
 /plugin install thinking-tools@dotclaude
 /plugin install agent-workflow@dotclaude
-/plugin install retro-tools@dotclaude
 /plugin install gtm-tools@dotclaude
 /plugin install pr-workflow@dotclaude
 /plugin install wasmedge@dotclaude
