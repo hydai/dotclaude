@@ -32,7 +32,7 @@ plugins/
 
 | Plugin | Components |
 |:-------|:-----------|
-| `codereview` | `linus`, `lean-pr` commands |
+| `codereview` | `linus` command |
 | `design-system` | `linear-dark` skill |
 | `release-automation` | `knope-rust` skill |
 | `dev-journal` | `implementation-notes` skill |
