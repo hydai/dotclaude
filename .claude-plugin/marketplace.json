@@ -24,11 +24,6 @@
       "description": "Skills for setting up automated release workflows in Rust projects"
     },
     {
-      "name": "thinking-tools",
-      "source": "./plugins/thinking-tools",
-      "description": "Skills for switching perspectives and reasoning through problems using established mental models"
-    },
-    {
       "name": "pr-workflow",
       "source": "./plugins/pr-workflow",
       "description": "Skills for driving GitHub PR review workflows — Copilot iteration loops, thread bookkeeping"

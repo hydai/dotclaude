@@ -35,7 +35,6 @@ plugins/
 | `codereview` | `linus` command |
 | `design-system` | `linear-dark` skill |
 | `release-automation` | `knope-rust` skill |
-| `thinking-tools` | `perspective` skill |
 | `pr-workflow` | `copilot-iterate` skill |
 | `wasmedge` | `fedora-package-upgrade`, `epel-package-upgrade` skills |
 

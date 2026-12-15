@@ -28,14 +28,6 @@ Skills for setting up automated release workflows in Rust projects.
 |:----------|:-----|:------------|
 | `knope-rust` | Skill | Activates when setting up knope release automation for Rust projects. Provides knope.toml configuration, SHA-pinned GitHub Actions workflow templates, multi-platform build matrix, crates.io OIDC publishing, and pitfall avoidance for knope 0.22.2. |
 
-### thinking-tools
-
-Skills for switching perspectives and reasoning through problems using established mental models.
-
-| Component | Type | Description |
-|:----------|:-----|:------------|
-| `perspective` | Skill | Activates when the user asks to switch perspectives or think from a specific thinker's viewpoint. Loads one of ten distilled "thinking operating systems" (Elon Musk, Richard Feynman, Charlie Munger, Naval Ravikant, Steve Jobs, Nassim Taleb, Ilya Sutskever, Andrej Karpathy, Paul Graham, Donald Trump) and responds in that persona. Adapted from [nuwa-skill](https://github.com/alchaincyf/nuwa-skill) (MIT). |
-
 ### pr-workflow
 
 Skills for driving GitHub PR review workflows — Copilot iteration loops, thread bookkeeping.
@@ -62,7 +54,6 @@ Add this marketplace and install any plugin:
 /plugin install codereview@dotclaude
 /plugin install design-system@dotclaude
 /plugin install release-automation@dotclaude
-/plugin install thinking-tools@dotclaude
 /plugin install pr-workflow@dotclaude
 /plugin install wasmedge@dotclaude
 ```
