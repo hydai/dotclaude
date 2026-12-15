@@ -37,7 +37,6 @@ plugins/
 | `release-automation` | `knope-rust` skill |
 | `dev-journal` | `implementation-notes` skill |
 | `thinking-tools` | `perspective` skill |
-| `writing-tools` | `humanly` skill |
 | `agent-workflow` | `handoff` skill |
 | `retro-tools` | `post-mortem`, `second-opinion` skills |
 | `gtm-tools` | `gtm` skill |
