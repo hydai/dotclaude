@@ -50,8 +50,8 @@ jobs:
 ```
 
 **Key points:**
-- `permissions: {}` at workflow level disables all permissions by default; job-level block grants only what's needed
-- Skip condition prevents infinite loops from the changelog commit
+- `permissions: {}` at workflow level disables all permissions by default; job-level block grants only what's needed. Every job with a checkout needs at least `contents: read`, or the checkout fails in private repositories
+- Skip condition keeps the merge of a release PR from opening a second one
 - `step-security/harden-runner` audits network egress for supply-chain security
 - `fetch-depth: 0` is required — knope reads full git history to find commits since the last release tag
 - Git user config is required for knope's `Command` steps that run `git commit`
@@ -121,6 +121,8 @@ jobs:
       (github.head_ref == 'release' && github.event.pull_request.merged == true)
       || github.event_name == 'workflow_dispatch'
     runs-on: macos-latest
+    permissions:
+      contents: read
     steps:
       - name: Harden runner
         uses: step-security/harden-runner@5ef0c079ce82195b2a36a210272d6b661572d83e # v2.14.2
@@ -192,7 +194,7 @@ jobs:
 ```
 
 **Customization points:**
-- Replace `crates/lt-tauri/Cargo.toml` with the path to your versioned Cargo.toml
+- Replace `crates/lt-tauri/Cargo.toml` with the path to your versioned Cargo.toml. If the version is in `tauri.conf.json`, read it with `jq -r .version` instead
 - Replace `app-universal-dmg` with a descriptive artifact name for your project
 - Adjust `working-directory: ui` to match your frontend directory
 - For non-Tauri Rust projects, remove the frontend and Tauri CLI steps

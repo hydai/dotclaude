@@ -51,14 +51,16 @@ The v6 upload API pairs with the v7 download API. Using `download-artifact@v5` o
 
 ## 4. Version Source for Tauri Apps
 
-For Tauri 2 apps, `versioned_files` in `knope.toml` must point to the **Tauri crate's** `Cargo.toml`:
+A Tauri 2 app takes its version from `version` in `tauri.conf.json` if that field is set (a version, or the path to a `package.json` that has one). Only without the field does it use the Tauri crate's `Cargo.toml`. Check the config first.
+
+Without the field, point `versioned_files` at the crate:
 
 ```toml
 [package]
-versioned_files = ["crates/lt-tauri/Cargo.toml"]
+versioned_files = ["crates/lt-tauri/Cargo.toml", "Cargo.lock"]
 ```
 
-Tauri 2 reads the app version from the crate's `Cargo.toml`, not from `tauri.conf.json` (which has no `version` field). If you point `versioned_files` at the workspace root `Cargo.toml`, the Tauri app won't pick up the version bump.
+With the field set, also list `crates/lt-tauri/tauri.conf.json` (or the `package.json`), or delete the field so that the crate's version is used. Knope requires all listed files to have the same version before the first run.
 
 ## 5. github.head_ref in if: Expressions Is Safe
 
@@ -112,52 +114,44 @@ Without `pull-requests: write`, knope cannot create the release PR. Without `con
 
 The `release` workflow only needs `contents: write` (to create the GitHub Release).
 
-## 9. CreatePullRequest Uses $version and $changelog Built-ins
+## 9. CreatePullRequest Needs Template Tables
 
-Knope 0.22.2 supports `$version` and `$changelog` built-in syntax directly in `title` and `body` strings.
+`title` and `body` are tables with a required `template` key.
 
-**Outdated — verbose variables map:**
+**Wrong — knope rejects the whole config:**
+```toml
+[[workflows.steps]]
+type = "CreatePullRequest"
+base = "main"
+title = "chore: prepare release $version"
+body = "$changelog"
+```
+
+**Right:**
 ```toml
 [[workflows.steps]]
 type = "CreatePullRequest"
 base = "main"
 
 [workflows.steps.title]
-template = "chore: release {version}"
-variables = { "{version}" = "Version" }
+template = "chore: prepare release $version"
 
 [workflows.steps.body]
-template = "{changelog}"
-variables = { "{changelog}" = "ChangelogEntry" }
+template = "$changelog"
 ```
 
-**Current — built-in syntax:**
-```toml
-[[workflows.steps]]
-type = "CreatePullRequest"
-base = "main"
-title = "chore: release $version"
-body = "$changelog"
-```
+`$version` and `$changelog` are replaced by default, so no `variables` map is needed. Both only work with a single `[package]`. With `[packages.*]`, knope stops with "Too many packages defined".
 
-The `$version` and `$changelog` built-ins replace the need for the `template`/`variables` table syntax. The result is identical but the config is cleaner.
+## 10. A Second Release PR After a Merge
 
-## 10. Infinite Loop Prevention
-
-The `prepare-release` workflow pushes a changelog commit to main, which triggers the workflow again. Without a skip condition, this creates an infinite loop.
+Merging the release PR pushes to main, which triggers `prepare-release` again. The new version has no tag yet, because `release.yml` has only just started, so knope prepares the same changes once more and opens another release PR.
 
 **Required skip condition on the prepare-release job:**
 ```yaml
 if: "!contains(github.event.head_commit.message, 'chore: prepare release')"
 ```
 
-This checks if the commit that triggered the workflow is itself a prepare-release commit, and skips if so. The message must match the commit message used in the `Command` step of `knope.toml`:
-
-```toml
-[[workflows.steps]]
-type = "Command"
-command = "git commit -m 'chore: prepare release' --signoff --all"
-```
+Depending on the merge method and the repository's squash settings, the commit that lands on main may carry only the commit message or only the PR title. Both must contain the text, so `knope.toml` uses it in the `git commit` command and in the title of `CreatePullRequest`. If you change one, change all three.
 
 ## 11. Git User Configuration
 

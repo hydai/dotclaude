@@ -40,6 +40,8 @@ jobs:
           - target: x86_64-pc-windows-msvc
             os: windows-latest
     runs-on: ${{ matrix.os }}
+    permissions:
+      contents: read
     steps:
       - name: Harden runner
         uses: step-security/harden-runner@5ef0c079ce82195b2a36a210272d6b661572d83e # v2.14.2
@@ -155,16 +157,19 @@ Optional job to publish the crate to crates.io using OIDC token authentication (
         uses: dtolnay/rust-toolchain@stable
 
       - name: Authenticate with crates.io
+        id: auth
         uses: rust-lang/crates-io-auth-action@041cce5b4b821e6b0ebc9c9c38b58cac4e34dcc2 # v1.0.2
 
       - name: Publish to crates.io
         run: cargo publish
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
 ```
 
 **Requirements:**
 - `id-token: write` permission is required for OIDC authentication
-- The crate must be configured for trusted publishing on crates.io (see [crates.io trusted publishing docs](https://doc.rust-lang.org/cargo/reference/registry-authentication.html))
-- `rust-lang/crates-io-auth-action` handles OIDC token exchange — no `CARGO_REGISTRY_TOKEN` secret needed
+- The crate must be configured for trusted publishing on crates.io (see the [crates.io trusted publishing docs](https://crates.io/docs/trusted-publishing))
+- `rust-lang/crates-io-auth-action` returns a short-lived token as its `token` output, and `cargo publish` reads it from `CARGO_REGISTRY_TOKEN` — no long-lived secret needed
 
 ## 4. Security Hardening
 

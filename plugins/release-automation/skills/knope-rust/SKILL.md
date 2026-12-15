@@ -20,7 +20,7 @@ You are a release automation engineer specializing in Rust projects. Your goal i
 
 Before writing config, understand the project:
 - **Workspace layout**: Single crate or Cargo workspace? Library or end-user app?
-- **Version source**: Which `Cargo.toml` holds the canonical version? (For Tauri apps, this is the Tauri crate's `Cargo.toml`, not the root.)
+- **Version source**: Which file holds the version? With `version.workspace = true` it is the workspace root `Cargo.toml`. For a Tauri app it is `version` in `tauri.conf.json` if that is set, otherwise the Tauri crate's `Cargo.toml`.
 - **Existing CI**: Any GitHub Actions already in place? What versions of `actions/checkout`, `upload-artifact`, etc.?
 - **Build targets**: Platform-specific builds (macOS DMG, Linux AppImage, Windows MSI)?
 
@@ -60,8 +60,12 @@ command = "git push --force --set-upstream origin release"
 [[workflows.steps]]
 type = "CreatePullRequest"
 base = "main"
-title = "chore: release $version"
-body = "$changelog"
+
+[workflows.steps.title]
+template = "chore: prepare release $version"
+
+[workflows.steps.body]
+template = "$changelog"
 
 [[workflows]]
 name = "release"
@@ -69,6 +73,8 @@ name = "release"
 [[workflows.steps]]
 type = "Release"
 ```
+
+Keep `chore: prepare release` in both the commit message and the PR title. The skip condition in `prepare-release.yml` looks for it.
 
 **Workspace (library)** — each crate versioned independently:
 ```toml
@@ -80,6 +86,8 @@ changelog = "crates/my-core/CHANGELOG.md"
 versioned_files = ["crates/my-cli/Cargo.toml"]
 changelog = "crates/my-cli/CHANGELOG.md"
 ```
+
+`$version` and `$changelog` only work with a single `[package]`. With `[packages.*]`, leave them out of the PR title and body.
 
 ### Step 3 — Create GitHub Actions Workflows
 
@@ -93,11 +101,11 @@ For multi-platform builds (Linux, macOS, Windows), load `references/multi-platfo
 
 ### Step 4 — Verify
 
-- Ensure `knope.toml` points to the correct `Cargo.toml` for versioning
+- Ensure `knope.toml` points to the file that holds the version
 - Confirm `fetch-depth: 0` is set on checkout steps that precede knope commands
 - Verify `knope-dev/action` is SHA-pinned with version comment (see Quick Reference)
 - Check artifact upload/download version pairing (upload@v6 + download@v7)
-- Confirm skip condition is present on `prepare-release` to prevent infinite loops
+- Confirm the skip condition is present on `prepare-release`, and that its text is in both the commit message and the PR title
 
 ## Quick Reference
 
@@ -119,22 +127,22 @@ Pin via the `version` parameter: `version: 0.22.2`
 
 ### Conventional Commit Mapping
 
-| Prefix | Bump | Example |
-|:-------|:-----|:--------|
-| `feat:` | minor | `feat: add voice typing` |
-| `fix:` | patch | `fix: handle empty audio` |
-| `feat!:` or `fix!:` | major | `feat!: redesign API` |
-| `chore:`, `ci:`, `docs:` | none | Not included in changelog |
+| Prefix | Bump | Bump in 0.x | Example |
+|:-------|:-----|:------------|:--------|
+| `feat:` | minor | patch | `feat: add voice typing` |
+| `fix:` | patch | patch | `fix: handle empty audio` |
+| `feat!:` or `fix!:` | major | minor | `feat!: redesign API` |
+| `chore:`, `ci:`, `docs:` | none | none | Not included in changelog |
 
 ## Anti-Patterns
 
 - **`knope-dev/action@v2`** — Does not exist. Unlike official `actions/*` repos, `knope-dev/action` only publishes exact semver tags. Always use the full version like `@v2.1.0`, and prefer SHA pinning with a version comment.
 - **Missing `fetch-depth: 0`** — Knope needs full git history to parse conventional commits since the last release tag. Shallow clones produce incomplete changelogs or version errors.
-- **Wrong version source** — For Tauri apps, `versioned_files` must point to the Tauri crate's `Cargo.toml`, not the workspace root. Tauri reads its version from the crate, not from `tauri.conf.json`.
+- **Wrong version source** — `versioned_files` must list the file the version comes from (Step 1). If a Tauri app sets `version` in `tauri.conf.json` and only `Cargo.toml` is bumped, the release ships an app that still has the old version.
 - **`download-artifact@v5` or `@v6`** — Use `download-artifact@v7` to pair with `upload-artifact@v6`. The v6/v7 pairing is the current correct combination.
-- **Skipping bootstrap** — The first `prepare-release` run won't create a PR unless there are conventional commits after a release tag. Bootstrap by creating a `v0.1.0` tag on main first.
-- **`CreatePullRequest` with `variables` map** — Knope 0.22.2 supports `$version` and `$changelog` built-in syntax directly in `title` and `body` strings. Use `title = "chore: release $version"` and `body = "$changelog"` instead of the verbose `[workflows.steps.title]` table with `variables` map.
-- **Missing skip condition** — Without `if: "!contains(github.event.head_commit.message, 'chore: prepare release')"` on the prepare-release job, the workflow triggers on its own changelog commit, causing an infinite loop.
+- **Skipping bootstrap** — The first `prepare-release` run won't create a PR unless there are conventional commits after a release tag. Bootstrap by creating a `v0.1.0` tag on main first (with `[packages.*]`, one per crate, such as `my-core/v0.1.0`).
+- **`title = "..."` in `CreatePullRequest`** — Knope rejects plain strings here. `title` and `body` are tables with a `template` key. `$version` and `$changelog` work in them without a `variables` map.
+- **Missing skip condition** — Without `if: "!contains(github.event.head_commit.message, 'chore: prepare release')"` on the prepare-release job, merging the release PR opens a second one for the same changes.
 
 ## Reference Guide
 
