@@ -43,7 +43,7 @@ Not the right tool when:
 - The branch is `main` / `master` / `develop` — the branch guard refuses
 - Copilot can't read the diff (`"reviewed 0 of M files"` or
   `"No files were reviewed"` in prior reviews) — split the PR first
-- The user wants a general code-review pass — use `/codereview:linus`
+- The user wants a general code-review pass — use `/code-review`
 - The user wants one bookkeeping step (resolve a single thread) — out of
   scope
 
