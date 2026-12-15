@@ -168,15 +168,24 @@ fedpkg update --type bugfix --notes 'Release <x.y.z>'            # epel10, epel1
 ```
 
 The type follows the upstream changelog section: `bugfix` when it lists only
-fixed issues (0.18.1), `enhancement` otherwise. Notes are one line, matching
+fixed issues (0.18.1), `enhancement` otherwise. A release that fixes security
+issues is `--type security --severity <low|medium|high|urgent>` (0.18.2: `high`,
+the maintainer's choice). Notes are one line, matching
 every earlier update of this package (`Update to <x.y.z>` on epel8/9,
 `Release <x.y.z>` on the `%autorelease` branches).
+
+Stay with `fedpkg update`. `bodhi updates new` sends `autotime` and `autokarma` as
+False unless you pass `--autotime --autokarma`, and such an update does not go
+stable by itself. The output shows it: `Autokarma: True  [-3, 3]` and
+`Autotime: True` are the good values. Fix a wrong one while it is in testing with
+`bodhi updates edit <ID> --autotime --autokarma` (type, severity, and notes stay).
 
 This works for every EPEL branch, epel8 included, as long as the `bodhi-client`
 doing it is ≥ 6.0.0 (the rawhide container's is). Only a Stream 8 container's own
 client is too old; from there use the web UI:
 https://bodhi.fedoraproject.org/updates/new — enter the build NVR
-(`wasmedge-<x.y.z>-<rel>.el<N>`), set the type (bugfix or enhancement, as above),
+(`wasmedge-<x.y.z>-<rel>.el<N>`), set the type (bugfix, enhancement, or security
+with a severity, as above),
 add notes, Submit.
 
 ## Transient infrastructure errors: retry once

@@ -101,7 +101,8 @@ number 1: `-1.el<N>`, or `-1.el10_<next minor>` on the rolling `epel10`), then
 ```
 fedpkg build
 fedpkg verrel                                          # the NVR for the update: -1.el<N>, epel10 -1.el10_<next minor>
-# notes follow the branch's commit message; --type enhancement when upstream added features
+# notes follow the branch's commit message; type as on Fedora: enhancement for features,
+# security --severity <level> for security fixes
 fedpkg update --type bugfix --notes 'Update to <x.y.z>'   # epel9, epel8
 fedpkg update --type bugfix --notes 'Release <x.y.z>'     # epel10, epel10.N
 ```
@@ -111,7 +112,9 @@ branch from the rawhide container; the "web UI mandatory on EPEL 8" rule only
 applies when running a Stream 8 container whose `bodhi-client < 6.0.0` rejects the
 command. Transient failures (`RemoteDisconnected`, a push denied with
 `Unspecified ref refs/heads/epel<N> is blocked`): confirm nothing was created
-(`bodhi updates query --builds <nvr>`), then retry once.
+(`bodhi updates query --builds <nvr>`), then retry once. Stay with `fedpkg update`:
+`bodhi updates new` turns autotime and autokarma off unless you pass
+`--autotime --autokarma` (`references/epel-gotchas.md`).
 
 **EPEL 8 mock is stale.** The `centos-stream+epel-8` chroot is the EOL CentOS
 Stream 8 snapshot (LLVM 17.0.6), but Koji builds epel8 against RHEL 8.10, which
@@ -162,8 +165,8 @@ fedpkg update --type bugfix --notes 'Release <x.y.z>'     # same type as epel10
 - No `git merge rawhide`: version sed + `git checkout rawhide -- sources .gitignore`
   + reconcile diff.
 - Changelog per branch style (above). `%autochangelog` reads the commit message.
-- Bodhi update is **always manual** (`fedpkg update --type bugfix|enhancement --notes`,
-  one-line notes).
+- Bodhi update is **always manual** (`fedpkg update --type bugfix|enhancement|security
+  --notes`, one-line notes, `--severity` with security).
 - Local test is mock from the rawhide container; Stream 8 results are advisory.
 - `fedora-review` is absent on Stream images (expected); `fedora-packager-kerberos`
   installs from EPEL once `epel-release` is in (`references/epel-environments.md`).

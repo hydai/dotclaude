@@ -86,7 +86,10 @@ list them from Bodhi (`bodhi releases list`: every `F<NN>` under `current` and
 `fedpkg switch-branch f<NN>`, `git merge rawhide` (fast-forward), `fedpkg mockbuild`,
 push, build, and submit a **manual** `fedpkg update --type <type> --notes ...`
 (`bugfix` when the upstream changelog section is fixes-only, as 0.18.1 was,
-`enhancement` otherwise; notes stay one line, `Release <x.y.z>`).
+`security --severity <level>` when the release fixes security issues, as 0.18.2
+did, `enhancement` otherwise; notes stay one line, `Release <x.y.z>`). Stay with
+`fedpkg update`: it leaves autokarma and autotime on, while `bodhi updates new`
+turns both off unless you pass `--autotime --autokarma`.
 Load `references/branched-release.md`.
 
 ### Step 4 — Track Koji and Bodhi
@@ -124,7 +127,7 @@ koji latest-build f<NN> wasmedge   # gate: shows the new NVR once the update is 
 | Stage | Branch | Bodhi update | Skill |
 |:------|:-------|:-------------|:------|
 | 1 | `rawhide` | automatic, stable in minutes | this skill |
-| 2 | every `F<NN>` Bodhi lists as `current` or `frozen` | manual `fedpkg update` (`--type bugfix` for a fixes-only release, else `enhancement`) | this skill |
+| 2 | every `F<NN>` Bodhi lists as `current` or `frozen` | manual `fedpkg update` (`--type bugfix` for a fixes-only release, `security --severity <level>` for security fixes, else `enhancement`) | this skill |
 | 3 | `epel10` + live `epel10.N`, `epel9`, `epel8` | manual | `wasmedge:epel-package-upgrade` |
 
 ### Status checks from the host
@@ -150,7 +153,11 @@ through `docker exec` in the maintainer's container.
   first automatic update is stable.** Bodhi obsoletes the first update and Koji
   deletes its build; the 2023 0.13.2 → 0.13.3 pair lost four builds this way.
 - **Expecting stable branches to auto-open a Bodhi update.** Only Rawhide does; f4x
-  always needs a manual `fedpkg update` (type bugfix or enhancement).
+  always needs a manual `fedpkg update` (type bugfix, enhancement, or security).
+- **`bodhi updates new` without `--autotime --autokarma`.** The bodhi CLI sends
+  False for both flags it is not given (`fedpkg update` leaves them on), so the
+  update does not go stable by itself. Fix it while it is in testing:
+  `bodhi updates edit <ID> --autotime --autokarma` keeps type, severity, and notes.
 - **Committing hygiene fixes after the `Release <x.y.z>` commit on an `%autorelease`
   branch.** The build becomes `-3`, every stable branch inherits it, and the gate
   commands expect `-1`; hygiene commits go first.
