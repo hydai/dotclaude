@@ -35,7 +35,6 @@ plugins/
 | `codereview` | `linus`, `lean-pr` commands |
 | `design-system` | `linear-dark` skill |
 | `release-automation` | `knope-rust` skill |
-| `testing` | `vision-verify` skill |
 | `dev-journal` | `implementation-notes` skill |
 | `thinking-tools` | `perspective` skill |
 | `writing-tools` | `humanly` skill |
