@@ -39,7 +39,7 @@ plugins/
 | `thinking-tools` | `perspective` skill |
 | `writing-tools` | `humanly` skill |
 | `agent-workflow` | `handoff` skill |
-| `retro-tools` | `session-retro`, `post-mortem`, `second-opinion` skills |
+| `retro-tools` | `post-mortem`, `second-opinion` skills |
 | `gtm-tools` | `gtm` skill |
 | `pr-workflow` | `copilot-iterate` skill |
 | `wasmedge` | `fedora-package-upgrade`, `epel-package-upgrade` skills |

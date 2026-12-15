@@ -46,7 +46,7 @@
     {
       "name": "retro-tools",
       "source": "./plugins/retro-tools",
-      "description": "Skills for retrospective analysis — conversation retrospectives and post-mortem bug archaeology"
+      "description": "Skills for retrospective analysis — post-mortem bug archaeology"
     },
     {
       "name": "gtm-tools",
