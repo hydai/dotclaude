@@ -32,7 +32,6 @@ plugins/
 
 | Plugin | Components |
 |:-------|:-----------|
-| `codereview` | `linus` command |
 | `release-automation` | `knope-rust` skill |
 | `pr-workflow` | `copilot-iterate` skill |
 | `wasmedge` | `fedora-package-upgrade`, `epel-package-upgrade` skills |

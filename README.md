@@ -1,16 +1,8 @@
 # dotclaude
 
-Personal Claude Code plugin marketplace — a curated collection of plugins for code review, release automation, and more.
+Personal Claude Code plugin marketplace — a curated collection of plugins for PR review, release automation, and more.
 
 ## Plugins
-
-### codereview
-
-Code review commands with different personas and styles.
-
-| Component | Type | Description |
-|:----------|:-----|:------------|
-| `/codereview:linus` | Command | Linus Torvalds-style code review with language-aware analysis (C, C++, Rust, Go, docs) |
 
 ### release-automation
 
@@ -43,7 +35,6 @@ Add this marketplace and install any plugin:
 
 ```shell
 /plugin marketplace add /path/to/dotclaude
-/plugin install codereview@dotclaude
 /plugin install release-automation@dotclaude
 /plugin install pr-workflow@dotclaude
 /plugin install wasmedge@dotclaude

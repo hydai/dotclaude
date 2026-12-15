@@ -8,11 +8,6 @@
     "pluginRoot": "./plugins"
   },
   "plugins": [
-{
-      "name": "codereview",
-      "source": "./plugins/codereview",
-      "description": "Code review commands with Linus Torvalds-style analysis"
-    },
     {
       "name": "release-automation",
       "source": "./plugins/release-automation",
