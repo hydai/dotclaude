@@ -21,7 +21,7 @@ plugins/
 
 ## Conventions
 
-- **Plugin names** are kebab-case and generic enough to host multiple related components (e.g., `design-system` not `linear-dark-theme`)
+- **Plugin names** are kebab-case and generic enough to host multiple related components (e.g., `release-automation` not `knope-rust`)
 - **Command files** are markdown with YAML frontmatter (`description`, `allowed-tools`, `argument-hint`)
 - **Skill files** use YAML frontmatter with `name` and `description` — the description is the semantic trigger that tells Claude when to activate the skill
 - **SKILL.md should stay under 2000 words** — split detailed specs into `references/` files for progressive disclosure
@@ -33,7 +33,6 @@ plugins/
 | Plugin | Components |
 |:-------|:-----------|
 | `codereview` | `linus` command |
-| `design-system` | `linear-dark` skill |
 | `release-automation` | `knope-rust` skill |
 | `pr-workflow` | `copilot-iterate` skill |
 | `wasmedge` | `fedora-package-upgrade`, `epel-package-upgrade` skills |
