@@ -44,14 +44,6 @@ Skills for switching perspectives and reasoning through problems using establish
 |:----------|:-----|:------------|
 | `perspective` | Skill | Activates when the user asks to switch perspectives or think from a specific thinker's viewpoint. Loads one of ten distilled "thinking operating systems" (Elon Musk, Richard Feynman, Charlie Munger, Naval Ravikant, Steve Jobs, Nassim Taleb, Ilya Sutskever, Andrej Karpathy, Paul Graham, Donald Trump) and responds in that persona. Adapted from [nuwa-skill](https://github.com/alchaincyf/nuwa-skill) (MIT). |
 
-### agent-workflow
-
-Skills for packaging context across agent sessions, machines, and tools.
-
-| Component | Type | Description |
-|:----------|:-----|:------------|
-| `handoff` | Skill | Activates on `/handoff` or when the user wants to package current session state for another agent (a fresh Claude Code session, Codex, ChatGPT, or an agent on another machine). Prints a self-contained markdown handoff document inline — no file written, no worktree created — covering goal, current state, next step, decisions, dead ends, environment, and relevant files. |
-
 ### gtm-tools
 
 Skills for go-to-market strategy — codebase-aware GTM document generation with multi-session interview support.
@@ -88,7 +80,6 @@ Add this marketplace and install any plugin:
 /plugin install release-automation@dotclaude
 /plugin install dev-journal@dotclaude
 /plugin install thinking-tools@dotclaude
-/plugin install agent-workflow@dotclaude
 /plugin install gtm-tools@dotclaude
 /plugin install pr-workflow@dotclaude
 /plugin install wasmedge@dotclaude

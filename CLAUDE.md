@@ -37,7 +37,6 @@ plugins/
 | `release-automation` | `knope-rust` skill |
 | `dev-journal` | `implementation-notes` skill |
 | `thinking-tools` | `perspective` skill |
-| `agent-workflow` | `handoff` skill |
 | `gtm-tools` | `gtm` skill |
 | `pr-workflow` | `copilot-iterate` skill |
 | `wasmedge` | `fedora-package-upgrade`, `epel-package-upgrade` skills |
