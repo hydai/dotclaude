@@ -133,7 +133,7 @@ Detect the test command in this order:
 |:-------------|:----------------|
 | `package.json` with `scripts.test` | `npm test` (or the workspace equivalent) |
 | `pyproject.toml` | `pytest` (or the project's documented test entry) |
-| `Cargo.toml` | `cargo test --release` (per repo CLAUDE.md Rust rule) |
+| `Cargo.toml` | `cargo test --release` (or the project's documented test command) |
 | `Makefile` with a `test` target | `make test` |
 | None of the above | Ask the user how to run tests |
 
@@ -275,8 +275,8 @@ converging — stop and surface to the user even before max-rounds.
   state.
 - **Iterating on `main` / `master`.** Branch guard refuses. Do not
   override.
-- **Pushing without running tests.** Violates the repo CLAUDE.md rule
-  "Run all tests before each commit."
+- **Pushing without running tests.** A red push spends a whole review
+  round on code that is already known to be broken.
 - **Treating an empty review as convergence.** `"reviewed 0 of M files"`
   is the **ABORT** state, not CONVERGED. Empty ≠ approved.
 - **Over-trusting a hallucinated comment.** When Copilot asks for a
