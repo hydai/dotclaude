@@ -1,6 +1,6 @@
 # GitHub Actions Workflow Templates
 
-Complete, copy-paste-ready workflow templates for knope-based release automation. All actions are SHA-pinned for reproducibility and security.
+Complete workflow templates for knope-based release automation. Fill the `<sha>`, `<tag>` and `<knope-version>` slots from the lookup in SKILL.md Step 2.
 
 ## prepare-release.yml
 
@@ -25,11 +25,11 @@ jobs:
       pull-requests: write
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@5ef0c079ce82195b2a36a210272d6b661572d83e # v2.14.2
+        uses: step-security/harden-runner@<sha> # <tag>
         with:
           egress-policy: audit
 
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - uses: actions/checkout@<sha> # <tag>
         with:
           fetch-depth: 0
 
@@ -38,9 +38,9 @@ jobs:
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
 
-      - uses: knope-dev/action@407e9ef7c272d2dd53a4e71e39a7839e29933c48 # v2.1.0
+      - uses: knope-dev/action@<sha> # <tag>
         with:
-          version: 0.22.2
+          version: <knope-version>
 
       - name: Run knope prepare-release
         shell: bash
@@ -85,17 +85,17 @@ jobs:
       contents: write
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@5ef0c079ce82195b2a36a210272d6b661572d83e # v2.14.2
+        uses: step-security/harden-runner@<sha> # <tag>
         with:
           egress-policy: audit
 
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - uses: actions/checkout@<sha> # <tag>
         with:
           fetch-depth: 0
 
-      - uses: knope-dev/action@407e9ef7c272d2dd53a4e71e39a7839e29933c48 # v2.1.0
+      - uses: knope-dev/action@<sha> # <tag>
         with:
-          version: 0.22.2
+          version: <knope-version>
 
       - name: Run knope release
         run: knope release --verbose
@@ -127,11 +127,11 @@ jobs:
       contents: read
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@5ef0c079ce82195b2a36a210272d6b661572d83e # v2.14.2
+        uses: step-security/harden-runner@<sha> # <tag>
         with:
           egress-policy: audit
 
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - uses: actions/checkout@<sha> # <tag>
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
@@ -146,13 +146,13 @@ jobs:
         run: npm ci
 
       - name: Install Tauri CLI
-        run: cargo install tauri-cli
+        run: cargo install tauri-cli --version "^2" --locked
 
       - name: Build universal binary
         run: cargo tauri build --target universal-apple-darwin
 
       - name: Upload DMG artifact
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        uses: actions/upload-artifact@<sha> # <tag>
         with:
           name: app-universal-dmg
           path: target/universal-apple-darwin/release/bundle/dmg/*.dmg
@@ -165,24 +165,24 @@ jobs:
       contents: write
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@5ef0c079ce82195b2a36a210272d6b661572d83e # v2.14.2
+        uses: step-security/harden-runner@<sha> # <tag>
         with:
           egress-policy: audit
 
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - uses: actions/checkout@<sha> # <tag>
         with:
           fetch-depth: 0
 
-      - uses: knope-dev/action@407e9ef7c272d2dd53a4e71e39a7839e29933c48 # v2.1.0
+      - uses: knope-dev/action@<sha> # <tag>
         with:
-          version: 0.22.2
+          version: <knope-version>
 
       - name: Run knope release
         run: knope release --verbose
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+      - uses: actions/download-artifact@<sha> # <tag>
         with:
           name: app-universal-dmg
           path: artifacts/
@@ -197,6 +197,7 @@ jobs:
 
 **Customization points:**
 - Replace `crates/lt-tauri/Cargo.toml` with the path to your versioned Cargo.toml. If the version is in `tauri.conf.json`, read it with `jq -r .version` instead
+- Match `--version "^2"` to the major version of the `tauri` crate in your project
 - Replace `app-universal-dmg` with a descriptive artifact name for your project
 - Adjust `working-directory: ui` to match your frontend directory
 - For non-Tauri Rust projects, remove the frontend and Tauri CLI steps

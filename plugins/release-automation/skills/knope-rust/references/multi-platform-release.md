@@ -1,6 +1,6 @@
 # Multi-Platform Release Workflow
 
-Complete workflow template for building Rust CLI binaries across Linux, macOS, and Windows, publishing to GitHub Releases and crates.io. Based on production patterns from wasmedgeup.
+Complete workflow template for building Rust CLI binaries across Linux, macOS, and Windows, publishing to GitHub Releases and crates.io. Based on production patterns from wasmedgeup. Fill the `<sha>`, `<tag>` and `<knope-version>` slots from the lookup in SKILL.md Step 2.
 
 ## 1. Multi-Platform Build Matrix
 
@@ -44,14 +44,14 @@ jobs:
       contents: read
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@5ef0c079ce82195b2a36a210272d6b661572d83e # v2.14.2
+        uses: step-security/harden-runner@<sha> # <tag>
         with:
           egress-policy: audit
 
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - uses: actions/checkout@<sha> # <tag>
 
       - name: Setup cross-compilation toolchain
-        uses: taiki-e/setup-cross-toolchain-action@b8d1a322a6009a2b7220f53996695778eef89b41 # v1
+        uses: taiki-e/setup-cross-toolchain-action@<sha> # <tag>
         with:
           target: ${{ matrix.target }}
 
@@ -80,7 +80,7 @@ jobs:
           Compress-Archive -Path "target/${{ matrix.target }}/release/${BINARY_NAME}.exe" -DestinationPath "${BINARY_NAME}-${{ matrix.target }}.zip"
 
       - name: Upload artifact
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        uses: actions/upload-artifact@<sha> # <tag>
         with:
           name: ${{ matrix.target }}
           path: |
@@ -106,22 +106,22 @@ Downloads all build artifacts and runs `knope release` to create the GitHub Rele
       contents: write
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@5ef0c079ce82195b2a36a210272d6b661572d83e # v2.14.2
+        uses: step-security/harden-runner@<sha> # <tag>
         with:
           egress-policy: audit
 
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - uses: actions/checkout@<sha> # <tag>
         with:
           fetch-depth: 0
 
-      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+      - uses: actions/download-artifact@<sha> # <tag>
         with:
           path: artifacts/
           merge-multiple: true
 
-      - uses: knope-dev/action@407e9ef7c272d2dd53a4e71e39a7839e29933c48 # v2.1.0
+      - uses: knope-dev/action@<sha> # <tag>
         with:
-          version: 0.22.2
+          version: <knope-version>
 
       - name: Run knope release
         run: knope release --verbose
@@ -147,18 +147,18 @@ Optional job to publish the crate to crates.io using OIDC token authentication (
       id-token: write
     steps:
       - name: Harden runner
-        uses: step-security/harden-runner@5ef0c079ce82195b2a36a210272d6b661572d83e # v2.14.2
+        uses: step-security/harden-runner@<sha> # <tag>
         with:
           egress-policy: audit
 
-      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - uses: actions/checkout@<sha> # <tag>
 
       - name: Install Rust toolchain
         uses: dtolnay/rust-toolchain@stable
 
       - name: Authenticate with crates.io
         id: auth
-        uses: rust-lang/crates-io-auth-action@041cce5b4b821e6b0ebc9c9c38b58cac4e34dcc2 # v1.0.2
+        uses: rust-lang/crates-io-auth-action@<sha> # <tag>
 
       - name: Publish to crates.io
         run: cargo publish
@@ -177,7 +177,7 @@ Every job in the workflow should include `step-security/harden-runner`:
 
 ```yaml
 - name: Harden runner
-  uses: step-security/harden-runner@5ef0c079ce82195b2a36a210272d6b661572d83e # v2.14.2
+  uses: step-security/harden-runner@<sha> # <tag>
   with:
     egress-policy: audit
 ```

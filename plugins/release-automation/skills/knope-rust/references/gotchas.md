@@ -9,19 +9,14 @@ Hard-won pitfalls discovered through real-world setup. Check this list when debu
 - uses: knope-dev/action@v2  # Does NOT exist
 ```
 
-**Better (full semver):**
+**Right (SHA-pinned with version comment, from the lookup in SKILL.md Step 2):**
 ```yaml
-- uses: knope-dev/action@v2.1.0
-```
-
-**Best (SHA-pinned with version comment):**
-```yaml
-- uses: knope-dev/action@407e9ef7c272d2dd53a4e71e39a7839e29933c48 # v2.1.0
+- uses: knope-dev/action@<sha> # <tag>
   with:
-    version: 0.22.2
+    version: <knope-version>
 ```
 
-Unlike official GitHub Actions (e.g., `actions/checkout@v6`) which maintain floating major version tags, the `knope-dev/action` repository only publishes exact semver tags. There is no `v2` tag — only `v2.1.0`, `v2.0.0`, etc.
+Unlike official GitHub Actions (e.g., `actions/checkout@v7`), the `knope-dev/action` repository has no floating `v2` tag, only full versions such as `v2.1.2`.
 
 SHA pinning is the recommended approach for production workflows. It provides reproducibility and protection against tag mutation attacks. Add a version comment for human readability.
 
@@ -41,13 +36,11 @@ Without `fetch-depth: 0`, GitHub Actions performs a shallow clone (depth 1), and
 
 **Not required in:** Build-only jobs that don't run knope commands.
 
-## 3. Artifact Upload/Download Version Pairing
+## 3. Artifact Upload and Download Versions
 
-Use this combination:
-- `actions/upload-artifact@v6` (upload) — SHA: `b7c566a772e6b6bfb58ed0dc250532a479d7789f`
-- `actions/download-artifact@v7` (download) — SHA: `37930b1c2abaa49bbe596cd826c3c89aef350131`
+The two actions are numbered separately, so the latest pair rarely has the same major version (v7 and v8 in December 2026). Use the latest release of each and upgrade them together.
 
-The v6 upload API pairs with the v7 download API. Using `download-artifact@v5` or `@v6` with `upload-artifact@v6` can cause compatibility issues. The v6 upload + v7 download is the tested, safe pairing.
+`download-artifact` v8 and later fail the run on a hash mismatch, where earlier versions only logged a warning.
 
 ## 4. Version Source for Tauri Apps
 
@@ -89,17 +82,18 @@ If the project has no release tags yet:
 
 Without the bootstrap tag, knope may process the entire commit history or produce unexpected results.
 
-## 7. Knope Binary Version Pinning
+## 7. Updating Knope and Its Action
 
-The `knope-dev/action` installs a specific knope binary version via the `version` parameter:
+The action and the knope binary are two separate pins. The action tag controls the installer script, and `version` controls which knope release it downloads:
 
 ```yaml
-- uses: knope-dev/action@407e9ef7c272d2dd53a4e71e39a7839e29933c48 # v2.1.0
+- uses: knope-dev/action@<sha> # <tag>
   with:
-    version: 0.22.2
+    version: <knope-version>
 ```
 
-The **action tag** (`v2.1.0`) and the **knope binary version** (`0.22.2`) are independent. The action tag controls the installer script; the version parameter controls which knope release gets downloaded. Pin both for reproducible CI.
+- **Update the action first.** Since 0.22.3, knope releases also contain an ARM Linux build. `knope-dev/action` before v2.1.1 downloads both Linux archives and fails to unpack them.
+- **Dependabot only updates the `uses:` line.** Knope stays on the old `version` without any notice. Rerun the lookup from SKILL.md Step 2, or use Renovate. The `knope-dev/action` README has a Renovate config for this.
 
 ## 8. Permissions Block
 
